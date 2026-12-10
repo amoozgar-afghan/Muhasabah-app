@@ -1,15 +1,26 @@
 import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ComponentProps } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useNotificationDeepLink } from '@/features/reminders/reminderService';
 import { ToastHost } from '@/components/Toast';
 import { fontMap } from '@/theme/fonts';
 import { useAppStore } from '@/store/useAppStore';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 const SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
   presentation: 'formSheet',
@@ -20,6 +31,7 @@ const SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
 
 function Shell() {
   const { colors, scheme } = useTheme();
+  useNotificationDeepLink();
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
