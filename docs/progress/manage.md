@@ -5,11 +5,12 @@ Role: `.claude/agents/manage.md`. Newest notes on top in each section.
 ## Tasks
 - [x] T07 My List + item form
 - [x] T08 Preset pickers
-- [ ] T09 Schedule sheet
+- [x] T09 Schedule sheet
 - [ ] T15 Qada
 - [ ] T16 Settings
 
 ## Notes
+- T09: `app/schedule/[id].tsx` + pure `src/domain/manage-schedule.ts` (tested incl. white days due 2026-12-23..25, not 22/26). Fasting: Mon&Thu / white days / period (start+end required) / days I choose; Tahajjud and other items: every day / choose days. Qada toggle for fasting and other deeds. Fasting drops endDate outside "period". Picker opens it with `?from=add` so Save returns to My List (`dismissAll`); from the item form link it just goes back. "Remind me the night before" left out (per task).
 - T08: `app/add/{zikr,deed}.tsx` share `components/manage/PresetPicker.tsx` (+ `PresetRow`); search/filter logic in `src/domain/manage-presets.ts` (tested). Opening "Write my own" from a picker stacks custom on top; its `router.dismissAll()` after Save returns to My List. Fasting/Tahajjud add routes to `/item/[id]` until T09.
 - T07: My List (segmented azkar/deeds, rows with pill, summary, pause toggle), `ItemForm` (exports `ItemFormValues`), `WeekdayChips`, `app/add/custom.tsx`, `app/item/[id].tsx`. Pure logic in `src/domain/manage-form.ts` (+test). Extra helpers in `src/components/manage/` (DateRow, ManageItemRow).
   - Deviation: Add buttons route to `/add/custom?kind=` until T08 (TODO in my-list.tsx). After add, `router.dismissAll()`.
@@ -17,6 +18,7 @@ Role: `.claude/agents/manage.md`. Newest notes on top in each section.
   - Edit keeps an unchanged past "once" date valid.
 
 ## Phone checks for Elias
+- T09: Add good deed > Fasting: schedule sheet opens. Pick "3 days every month", save; Muhasabah shows Fasting only on Hijri 13-15 (23-25 Dec 2026). Try "Every day" with start/end dates and "Days I choose" with chips (Save disabled until valid). Add Tahajjud: "Nights I choose" works.
 - T08: My List > Add zikr: search "kursi" and then "الكرسي" both find Ayat al-Kursi; tap + shows "Added" and the item appears in My List. Chips filter. "Write my own" opens the form; saving returns to My List.
 - T07: My List > Add zikr: fill title, pick Some days (Save disabled with no day), save; it appears in the list and in Muhasabah.
 - Tap a row to edit, change schedule and times per day, save; toggle the switch off: item disappears from Muhasabah, past marks stay in Report.

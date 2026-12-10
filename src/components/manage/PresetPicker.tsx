@@ -48,8 +48,7 @@ export function PresetPicker({
   const add = (p: Preset) => {
     const id = addPreset(p.id);
     if (id && needsScheduleSheet(p.id)) {
-      // TODO(T09): switch to `/schedule/${id}` once that sheet exists.
-      router.push({ pathname: '/item/[id]', params: { id } });
+      router.push({ pathname: '/schedule/[id]', params: { id, from: 'add' } });
     }
   };
 
