@@ -1,18 +1,204 @@
-import { View } from 'react-native';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AzkarStrip } from '@/components/AzkarStrip';
+import { Bar } from '@/components/Bar';
+import { ChevronLeft, ChevronRight } from '@/components/icons';
+import { PrayerGrid } from '@/components/PrayerGrid';
+import { Segmented } from '@/components/Segmented';
+import { Star } from '@/components/Star';
 import { StarWatermark } from '@/components/StarWatermark';
-import { Meta } from '@/components/Text';
+import { StatTile } from '@/components/StatTile';
+import { Big, Body, BodyStrong, CardTitle, Meta, Title } from '@/components/Text';
+import { canGoNext, rangeLabel, resolveRange, shiftAnchor } from '@/domain/daily-report';
+import { PRAYERS } from '@/domain/types';
 import { t } from '@/i18n/t';
+import { useReport, useToday } from '@/store/selectors';
+import { useAppStore } from '@/store/useAppStore';
+import { useReportRange } from '@/store/reportRange';
 import { useTheme } from '@/theme/ThemeProvider';
 
-// Placeholder (T04); replaced by its screen task.
 export default function ReportScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const today = useToday();
+  const weekStartsOn = useAppStore((s) => s.settings.weekStartsOn);
+  const { mode, anchor, from, to, set } = useReportRange();
+  const range = resolveRange({ mode, anchor, from, to }, today, weekStartsOn);
+  const report = useReport(range.from, range.to);
+  const { prayers } = report;
+  const arrows = mode !== 'custom';
+  const next = canGoNext(range, today);
+
+  const card = { backgroundColor: colors.card, borderRadius: 24, padding: 18, gap: 14 } as const;
+  const heading = (label: string) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Star size={12} fill={colors.brass} />
+      <CardTitle>{label}</CardTitle>
+    </View>
+  );
+  const arrowStyle = (enabled: boolean) => ({
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    opacity: enabled ? 1 : 0.4,
+  });
+  const when = mode === 'week' ? t('report.whenWeek') : mode === 'month' ? t('report.whenMonth') : t('report.whenRange');
+  const missedBy = PRAYERS.filter((p) => prayers.missedBy[p] > 0)
+    .map((p) => `${t(`prayers.${p}`)} ${prayers.missedBy[p]}`)
+    .join(' · ');
+  const total = prayers.masjid + prayers.alone + prayers.missed;
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: 120 }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <StarWatermark />
-      <ScreenHeader title={t('tabs.report')} />
-      <Meta style={{ paddingHorizontal: 20, paddingTop: 16 }}>{t('common.comingSoon')}</Meta>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: 20, paddingBottom: 130, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Title accessibilityRole="header">{t('tabs.report')}</Title>
+        <Segmented
+          variant="pill"
+          value={mode}
+          onChange={(k) => {
+            if (k === 'custom') router.push('/report-range');
+            else set({ mode: k as 'week' | 'month', anchor: mode === 'custom' ? range.to : anchor });
+          }}
+          options={[
+            { key: 'week', label: t('report.week') },
+            { key: 'month', label: t('report.month') },
+            { key: 'custom', label: t('report.custom') },
+          ]}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {arrows ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={mode === 'week' ? t('report.prevWeek') : t('report.prevMonth')}
+              onPress={() => set({ anchor: shiftAnchor(mode as 'week' | 'month', range, -1) })}
+              style={({ pressed }) => [arrowStyle(true), pressed && { opacity: 0.7 }]}
+            >
+              <ChevronLeft size={18} color={colors.text} />
+            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('report.chooseRange')}
+            onPress={() => router.push('/report-range')}
+            style={({ pressed }) => ({
+              flex: 1,
+              height: 44,
+              borderRadius: 14,
+              backgroundColor: colors.card,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <BodyStrong>{rangeLabel(mode, range)}</BodyStrong>
+          </Pressable>
+          {arrows ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={mode === 'week' ? t('report.nextWeek') : t('report.nextMonth')}
+              accessibilityState={{ disabled: !next }}
+              disabled={!next}
+              onPress={() => set({ anchor: shiftAnchor(mode as 'week' | 'month', range, 1) })}
+              style={({ pressed }) => [arrowStyle(next), pressed && { opacity: 0.7 }]}
+            >
+              <ChevronRight size={18} color={colors.text} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        <View style={card}>
+          {heading(t('report.prayers'))}
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <Big style={{ fontSize: 50, lineHeight: 54 }}>{prayers.prayed}</Big>
+            <Meta style={{ fontSize: 16 }}>{t('report.prayedOf', { total: prayers.possible })}</Meta>
+          </View>
+          <View style={{ flexDirection: 'row', height: 12, borderRadius: 999, overflow: 'hidden', gap: 3, backgroundColor: colors.cardInner }}>
+            {total > 0 ? (
+              <>
+                <View style={{ flex: prayers.masjid, backgroundColor: colors.masjid }} />
+                <View style={{ flex: prayers.alone, backgroundColor: colors.alone }} />
+                <View style={{ flex: prayers.missed, backgroundColor: colors.missed }} />
+              </>
+            ) : null}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <StatTile status="masjid" count={prayers.masjid} pct={prayers.pct.masjid} />
+            <StatTile status="alone" count={prayers.alone} pct={prayers.pct.alone} />
+            <StatTile status="missed" count={prayers.missed} pct={prayers.pct.missed} />
+          </View>
+          <PrayerGrid report={report} />
+        </View>
+
+        {prayers.missed > 0 ? (
+          <View style={{ backgroundColor: colors.missed, borderRadius: 24, padding: 18, gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Big color="bg" style={{ fontSize: 56, lineHeight: 60 }}>{prayers.missed}</Big>
+              <View style={{ flex: 1 }}>
+                <BodyStrong color="bg" style={{ fontSize: 17 }}>
+                  {t(prayers.missed === 1 ? 'report.missedOne' : 'report.missedCount', { n: prayers.missed, when })}
+                </BodyStrong>
+                <Body color="bg" style={{ fontSize: 13 }}>{missedBy}</Body>
+              </View>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.navigate('/(tabs)/qada')}
+              style={({ pressed }) => ({
+                minHeight: 46,
+                borderRadius: 14,
+                backgroundColor: colors.bg,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.7 : 1,
+              })}
+            >
+              <BodyStrong>{t('report.makeUp')}</BodyStrong>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <View style={card}>
+          {heading(t('report.azkar'))}
+          {report.azkar.length === 0 ? (
+            <Meta>{t('report.noAzkar')}</Meta>
+          ) : (
+            report.azkar.map((row) => <AzkarStrip key={row.item.id} row={row} />)
+          )}
+        </View>
+
+        <View style={card}>
+          {heading(t('report.deeds'))}
+          {report.deeds.length === 0 ? (
+            <Meta>{t('report.noDeeds')}</Meta>
+          ) : (
+            report.deeds.map((d) => (
+              <View
+                key={d.item.id}
+                accessible
+                accessibilityLabel={t('report.deedAria', { title: d.item.title, done: d.done, target: d.target })}
+                style={{ gap: 6 }}
+              >
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                  <Body style={{ flex: 1 }} numberOfLines={1}>{d.item.title}</Body>
+                  <BodyStrong>{`${d.done} / ${d.target}`}</BodyStrong>
+                </View>
+                <Bar value={d.done} max={d.target} height={7} trackColor="cardInner" />
+              </View>
+            ))
+          )}
+        </View>
+      </ScrollView>
     </View>
   );
 }

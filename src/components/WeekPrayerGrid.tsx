@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import type { HomeModel } from '@/domain/daily-home';
+import { formatShort } from '@/domain/dates';
 import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Star } from './Star';
@@ -45,7 +46,7 @@ export function WeekPrayerGrid({ week, onReport }: { week: HomeModel['week']; on
             <View
               key={d.date}
               accessible
-              accessibilityLabel={t('home.dayAria', { day: d.date, marked })}
+              accessibilityLabel={t('home.dayAria', { day: formatShort(d.date), marked })}
               style={{
                 flex: 1,
                 alignItems: 'center',
