@@ -138,13 +138,13 @@ const styles = StyleSheet.create({
   dev: {
     position: 'absolute',
     start: 8,
-    top: 40,
+    bottom: 110,
     minHeight: 44,
     paddingHorizontal: 10,
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: 12,
-    opacity: 0.85,
+    opacity: 0.6,
     zIndex: 2000,
   },
 });

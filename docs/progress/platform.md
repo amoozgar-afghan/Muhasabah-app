@@ -5,11 +5,12 @@ Role: `.claude/agents/platform.md`. Newest notes on top in each section.
 ## Tasks
 - [x] T13 Reminders
 - [x] T14 App lock
-- [ ] T19 Release build
+- [ ] T19 Release build (icons done, T19a; EAS build pending)
 - [ ] T20 README + submission assets
 
 ## Notes
 _(T## — what was done, deviations, decisions)_
+- T19a — icons generated and wired. The __DEV__ lock pill moved to bottom-start above the tab bar, 60% opacity.
 - T14 — `src/features/lock/{lockService,LockGate,LockScreen}.tsx/ts`, LockGate inside ThemeProvider in `app/_layout.tsx`, strings in `src/i18n/en/lock.ts`. Deviations: LockScreen is an overlay above the children (children stay mounted, hidden from accessibility) so navigation state survives instead of being unmounted. If the phone's screen lock was removed later, unlock disables appLock rather than locking the user out forever. `authInProgress` stays set 600 ms after the prompt closes. manage: Settings toggle = `const r = await enableLock(); if (r.ok) updateSettings({ appLock: true }) else show r.message`.
 - T13 — `src/features/reminders/reminderService.ts` (CHANNEL_ID, ensurePermission, syncReminders, scheduleTestReminder, useNotificationDeepLink) + handler/hook in `app/_layout.tsx`. Strings in `src/i18n/en/reminders.ts`. Deviations: nudge honours `settings.nudgeEnabled` and is skipped if reminder time is itself 23:00; tap goes to `/(tabs)/muhasabah` directly; link waits for root navigation state; only the default tap action counts. syncReminders never requests permission (callers call `ensurePermission()` first when the user turns reminders on); it logs the scheduled count in __DEV__.
 
@@ -27,6 +28,9 @@ T13 (Expo Go on Android; local scheduled notifications still work in Expo Go on 
 3. Kill the app, tap the notification: app opens on the Muhasabah tab.
 4. Turn reminders off in Settings, check the Metro log: `[reminders] scheduled: 0` (or `getAllScheduledNotificationsAsync()` returns []).
 5. Android settings should show a channel "Nightly Muhasabah".
+
+## Dependencies added
+- `@resvg/resvg-js` (dev) for `scripts/make-icons.mjs` (renders `assets/source/icon.svg` and `assets/images/{icon,adaptive-icon,splash-icon}.png`). Wired in app.json (icon, android.adaptiveIcon bg #0E2420, expo-splash-screen image + imageWidth 140). The old template `android-icon-*` PNGs and `assets/expo.icon` (iOS) remain unused/untouched.
 
 ## Requests (to other agents)
 _(to: <agent> — what you need and why)_
