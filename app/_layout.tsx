@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ComponentProps } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNotificationDeepLink } from '@/features/reminders/reminderService';
+import { LockGate } from '@/features/lock/LockGate';
 import { ToastHost } from '@/components/Toast';
 import { fontMap } from '@/theme/fonts';
 import { useAppStore } from '@/store/useAppStore';
@@ -68,7 +69,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <Shell />
+        <LockGate>
+          <Shell />
+        </LockGate>
       </ThemeProvider>
     </SafeAreaProvider>
   );

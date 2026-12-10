@@ -4,15 +4,23 @@ Role: `.claude/agents/platform.md`. Newest notes on top in each section.
 
 ## Tasks
 - [x] T13 Reminders
-- [ ] T14 App lock
+- [x] T14 App lock
 - [ ] T19 Release build
 - [ ] T20 README + submission assets
 
 ## Notes
 _(T## — what was done, deviations, decisions)_
+- T14 — `src/features/lock/{lockService,LockGate,LockScreen}.tsx/ts`, LockGate inside ThemeProvider in `app/_layout.tsx`, strings in `src/i18n/en/lock.ts`. Deviations: LockScreen is an overlay above the children (children stay mounted, hidden from accessibility) so navigation state survives instead of being unmounted. If the phone's screen lock was removed later, unlock disables appLock rather than locking the user out forever. `authInProgress` stays set 600 ms after the prompt closes. manage: Settings toggle = `const r = await enableLock(); if (r.ok) updateSettings({ appLock: true }) else show r.message`.
 - T13 — `src/features/reminders/reminderService.ts` (CHANNEL_ID, ensurePermission, syncReminders, scheduleTestReminder, useNotificationDeepLink) + handler/hook in `app/_layout.tsx`. Strings in `src/i18n/en/reminders.ts`. Deviations: nudge honours `settings.nudgeEnabled` and is skipped if reminder time is itself 23:00; tap goes to `/(tabs)/muhasabah` directly; link waits for root navigation state; only the default tap action counts. syncReminders never requests permission (callers call `ensurePermission()` first when the user turns reminders on); it logs the scheduled count in __DEV__.
 
 ## Phone checks for Elias
+T14 (Android, Expo Go; a __DEV__ pill "DEV: enable lock" at top-start of every screen stands in for Settings until T16; it calls `enableLock()` then saves `appLock`). lockAfterMs defaults to what the store has (change via store/Settings T16; 0 = lock on every return):
+1. No screen lock on the phone: tap the pill, it shows "Set a screen lock on your phone first" and stays off.
+2. With fingerprint: tap the pill, fingerprint prompt, then pill reads "DEV: disable lock".
+3. Press Home, reopen: with lockAfterMs 0 the lock screen + prompt appear; "use PIN/pattern" in the prompt works. With 1 min, a quick return does not lock, a return after >1 min does.
+4. Open the app switcher: Muhasabah thumbnail is the plain "Muhasabah is locked" cover.
+5. Cancel the prompt: lock screen stays with an Unlock button, no prompt loop; Unlock re-prompts.
+6. Only PIN/pattern set (no biometrics): credential prompt appears.
 T13 (Expo Go on Android; local scheduled notifications still work in Expo Go on SDK 53+, only remote push does not. If Expo Go misbehaves, use a dev/preview build):
 1. Need a call to `syncReminders` / `scheduleTestReminder` from Onboarding/Settings (daily T10, manage T16). Until merged, temporarily call `scheduleTestReminder(120)` from anywhere.
 2. Allow the permission prompt. A notification "Time for Muhasabah / Review today and plan tomorrow." arrives ~2 min later, also while app is in foreground (banner).
