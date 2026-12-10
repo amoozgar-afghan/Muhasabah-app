@@ -1,4 +1,6 @@
 import { dayProgress, isReviewed } from '../progress';
+import { buildReport } from '../report';
+import { dueItemsOn } from '../schedule';
 import { currentStreak, last7Nights } from '../streak';
 import { makeItem, makeState, markAll } from '../testUtils';
 
@@ -62,5 +64,32 @@ describe('streak', () => {
     expect(n).toHaveLength(7);
     expect(n[0]).toEqual({ date: '2026-12-04', reviewed: false });
     expect(n[6]).toEqual({ date: today, reviewed: true });
+  });
+});
+
+describe('paused items keep history', () => {
+  it('count on marked past days only, in day progress and report', () => {
+    const s = makeState([
+      makeItem({ id: 'live', kind: 'deed', order: 0 }),
+      makeItem({ id: 'paused', kind: 'deed', order: 1, active: false }),
+      makeItem({ id: 'pz', kind: 'zikr', order: 2, active: false, timesPerDay: 2 }),
+    ]);
+    s.itemLogs['2026-12-08'] = { paused: 1, pz: 1 };
+    const marked = dayProgress(s, '2026-12-08');
+    expect(marked.deeds).toEqual({ done: 1, total: 2 });
+    expect(marked.azkar).toEqual({ done: 1, total: 2 });
+    const unmarked = dayProgress(s, '2026-12-09');
+    expect(unmarked.deeds).toEqual({ done: 0, total: 1 });
+    expect(unmarked.azkar).toEqual({ done: 0, total: 0 });
+    // due lists keep the live flag
+    expect(dueItemsOn(s, '2026-12-08').map((d) => d.item.id)).toEqual(['live']);
+    const r = buildReport(s, '2026-12-07', '2026-12-09', '2026-12-10', 6);
+    expect(r.deeds.map((d) => d.item.id)).toEqual(['live', 'paused']);
+    expect(r.deeds[1]).toMatchObject({ done: 1, target: 1, pct: 100 });
+    expect(r.azkar[0].strip).toEqual(['notDue', 'partial', 'notDue']);
+    expect(r.azkar[0].daysDue).toBe(1);
+    // deleted still excluded
+    s.items.paused = { ...s.items.paused, deletedAt: 1 };
+    expect(dayProgress(s, '2026-12-08').deeds).toEqual({ done: 0, total: 1 });
   });
 });

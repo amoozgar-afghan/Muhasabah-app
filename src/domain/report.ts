@@ -65,7 +65,7 @@ export function buildReport(
   for (const item of sorted) {
     if (item.kind === 'zikr') {
       const strip: StripCell[] = days.map((d) => {
-        const st = statusOn(state, item, d);
+        const st = statusOn(state, item, d, true);
         if (!st) return 'notDue';
         if (st.kind === 'flexible') {
           if (st.done >= 1) return 'done';
@@ -86,7 +86,7 @@ export function buildReport(
           const p = periodOf(item, d, weekStartsOn);
           if (!p || seen.has(p.from)) continue;
           // the period counts if the item was active on some day of it inside the range
-          const active = days.some((x) => x >= p.from && x <= p.to && statusOn(state, item, x));
+          const active = days.some((x) => x >= p.from && x <= p.to && statusOn(state, item, x, true));
           if (!active) continue;
           seen.add(p.from);
           target++;
@@ -94,7 +94,7 @@ export function buildReport(
         }
       } else {
         for (const d of days) {
-          const st = statusOn(state, item, d);
+          const st = statusOn(state, item, d, true);
           if (!st) continue;
           target++;
           if (st.done >= st.target) done++;

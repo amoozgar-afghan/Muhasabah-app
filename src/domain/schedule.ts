@@ -67,7 +67,17 @@ function doneInPeriodOtherThan(
 }
 
 /** The due status of an item on a day, or null when it is not due that day. */
-export function statusOn(state: PersistedState, item: Item, k: DateKey): DueStatus | null {
+export function statusOn(
+  state: PersistedState,
+  item: Item,
+  k: DateKey,
+  /** History mode (Report, day progress): a paused item still counts on days where it has a mark. */
+  history = false,
+): DueStatus | null {
+  if (history && !item.active && !item.deletedAt) {
+    const st = statusOn(state, { ...item, active: true }, k);
+    return st && st.done > 0 ? st : null;
+  }
   if (isFlexible(item.schedule)) {
     if (!isActiveOn(item, k)) return null;
     const period = periodOf(item, k, state.settings.weekStartsOn);
@@ -94,6 +104,16 @@ export function dueItemsOn(
     if (filter?.kind && item.kind !== filter.kind) continue;
     if (filter?.category && item.category !== filter.category) continue;
     const status = statusOn(state, item, k);
+    if (status) out.push({ item, status });
+  }
+  return out.sort((a, b) => a.item.order - b.item.order);
+}
+
+/** Like dueItemsOn, but paused items appear only on days they were marked (for progress/report numbers). */
+export function historyItemsOn(state: PersistedState, k: DateKey): DueEntry[] {
+  const out: DueEntry[] = [];
+  for (const item of Object.values(state.items)) {
+    const status = statusOn(state, item, k, true);
     if (status) out.push({ item, status });
   }
   return out.sort((a, b) => a.item.order - b.item.order);

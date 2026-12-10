@@ -1,4 +1,4 @@
-import { dueItemsOn } from './schedule';
+import { historyItemsOn } from './schedule';
 import { PRAYERS } from './types';
 import type { DateKey, DayProgress, PersistedState } from './types';
 
@@ -7,7 +7,7 @@ export function dayProgress(state: PersistedState, k: DateKey): DayProgress {
   const prayersDone = PRAYERS.filter((p) => day[p] === 'masjid' || day[p] === 'alone').length;
   const azkar = { done: 0, total: 0 };
   const deeds = { done: 0, total: 0 };
-  for (const { item, status } of dueItemsOn(state, k)) {
+  for (const { item, status } of historyItemsOn(state, k)) {
     if (status.kind === 'flexible' && status.doneElsewhere) continue;
     const bucket = item.kind === 'zikr' ? azkar : deeds;
     bucket.total += status.target;
