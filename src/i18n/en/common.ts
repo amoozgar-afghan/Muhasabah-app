@@ -6,5 +6,6 @@ export default {
   comingSoon: 'Coming soon',
   continue: 'Continue',
   savedJustNow: 'Saved just now',
+  mainNavigation: 'Main navigation',
   savedAt: 'Saved {time}',
 } as const;

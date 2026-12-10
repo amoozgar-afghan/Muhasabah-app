@@ -1,15 +1,16 @@
 import { format } from 'date-fns';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useAppStore } from '@/store/useAppStore';
 import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Check } from './icons';
 import { Meta } from './Text';
 
-// T03: when the store is merged, read `lastSavedAt` from useAppStore and make `at` unnecessary.
 export function SavedPill({ at }: { at?: number | null } = {}) {
+  const storeSavedAt = useAppStore((s) => s.lastSavedAt);
   const { colors, fonts } = useTheme();
-  const lastSavedAt = at ?? null;
+  const lastSavedAt = at ?? storeSavedAt;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15_000);

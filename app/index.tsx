@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
+import { useAppStore } from '@/store/useAppStore';
 
-// T01 placeholder; T04 replaces this with the onboarding/tabs redirect.
-// Until then, land on the component gallery.
 export default function Index() {
-  return <Redirect href="/dev-components" />;
+  const onboarded = useAppStore((s) => s.onboarded);
+  return <Redirect href={onboarded ? '/(tabs)' : '/onboarding'} />;
 }
