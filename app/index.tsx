@@ -1,18 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
 
 // T01 placeholder; T04 replaces this with the onboarding/tabs redirect.
+// Until then, land on the component gallery.
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Muhasabah</Text>
-    </View>
-  );
+  return <Redirect href="/dev-components" />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
