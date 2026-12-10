@@ -1,0 +1,98 @@
+import React from 'react';
+import { Alert, Pressable, View } from 'react-native';
+import { qadaSubline } from '@/domain/manage-qada';
+import type { QadaRow as Row } from '@/domain/qada';
+import { t } from '@/i18n/t';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Check } from './icons';
+import { Arabic, BodyStrong, Meta } from './Text';
+
+export function QadaRow({
+  row,
+  variant,
+  first,
+  onMadeUp,
+  onUndo,
+}: {
+  row: Row;
+  variant: 'prayer' | 'item';
+  first?: boolean;
+  onMadeUp(): void;
+  onUndo(): void;
+}) {
+  const { colors } = useTheme();
+  const done = row.owed === 0;
+  const confirmUndo = () =>
+    Alert.alert(t('qada.undoTitle'), t('qada.undoBody', { title: row.title }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('qada.undo'), style: 'destructive', onPress: onUndo },
+    ]);
+
+  const sub = variant === 'item' ? qadaSubline(row) : null;
+  const subText =
+    sub?.kind === 'earlier'
+      ? t('qada.fromEarlier', { done: sub.done, total: sub.total })
+      : sub?.kind === 'missed'
+        ? t('qada.missed', { days: sub.days.join(', ') })
+        : null;
+
+  const button = done ? (
+    <View
+      accessible
+      accessibilityLabel={`${row.title}, ${t('qada.left', { n: 0 })}`}
+      style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Check size={20} color={colors.muted} />
+    </View>
+  ) : (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('qada.madeUpA11y', { title: row.title })}
+      onPress={onMadeUp}
+      style={{
+        minHeight: 44,
+        paddingHorizontal: 12,
+        borderRadius: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+        backgroundColor: variant === 'prayer' ? colors.masjid : 'transparent',
+        borderWidth: variant === 'prayer' ? 0 : 1.5,
+        borderColor: colors.masjid,
+      }}
+    >
+      {variant === 'prayer' ? <Check size={14} color={colors.onBrass} /> : null}
+      <BodyStrong color={variant === 'prayer' ? 'onBrass' : 'masjid'} style={{ fontSize: 13 }}>
+        {t('qada.madeUp')}
+      </BodyStrong>
+    </Pressable>
+  );
+
+  return (
+    <Pressable
+      onLongPress={confirmUndo}
+      accessibilityActions={[{ name: 'undo', label: t('qada.undo') }]}
+      onAccessibilityAction={() => confirmUndo()}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingVertical: 10,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: colors.line,
+      }}
+    >
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <BodyStrong style={{ fontSize: 15 }}>{row.title}</BodyStrong>
+          {variant === 'prayer' && row.arabic ? <Arabic style={{ fontSize: 16 }}>{row.arabic}</Arabic> : null}
+        </View>
+        {subText ? <Meta>{subText}</Meta> : null}
+      </View>
+      <BodyStrong color={done ? 'muted' : 'missed'} style={{ fontSize: 22, minWidth: 28, textAlign: 'right' }}>
+        {row.owed}
+      </BodyStrong>
+      {button}
+    </Pressable>
+  );
+}
