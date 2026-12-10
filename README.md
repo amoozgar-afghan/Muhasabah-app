@@ -1,56 +1,89 @@
-# Welcome to your Expo app 👋
+# Muhasabah
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا
+> "Take account of yourselves before you are taken to account."
 
-## Get started
+A private, offline self-accountability journal for a Muslim's day. Each night you review the five prayers (at the masjid, alone, or missed), the azkar and good deeds you chose to hold yourself to, plan tomorrow, and keep track of what still needs making up (Qada).
 
-1. Install dependencies
+It is built as a quiet nightly habit, not a game: no counters, points, badges or leaderboards. The streak counts nights you reviewed your day, not nights you were perfect.
 
-   ```bash
-   npm install
-   ```
+_Status: hackathon build, work in progress. The list below is the V1 scope; see `docs/06-tasks.md` and `docs/progress/` for what is finished._
 
-2. Start the app
+## V1 features
 
-   ```bash
-   npx expo start
-   ```
+- **Muhasabah (center tab):** pick a day from the last 7, mark each prayer (masjid, alone, missed), tick today's azkar and deeds, and plan tomorrow. Every tap autosaves; there is no Save button.
+- **My List:** your own azkar and good deeds, from presets or written yourself, with flexible schedules (every day, chosen weekdays, Hijri days, weekly, monthly, once on a date).
+- **Home:** streak of Muhasabah nights, today's progress, this week's prayers, plan versus done.
+- **Report:** week, month or custom range for prayers, azkar and deeds.
+- **Qada:** balance of missed prayers and make-up-able deeds, with "Made up" and undo.
+- **Nightly reminder:** a local notification at the time you choose; tapping it opens Muhasabah.
+- **App lock:** optional, uses your phone's own fingerprint, face or screen lock.
+- **Dark first**, light theme available. Arabic in Amiri.
 
-In the output, you'll find options to open the app in a
+## Screenshots
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Captured from the release build and added to `docs/screenshots/`.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Home | Muhasabah | Report |
+| --- | --- | --- |
+| _docs/screenshots/home.png (todo)_ | _docs/screenshots/muhasabah.png (todo)_ | _docs/screenshots/report.png (todo)_ |
 
-## Get a fresh project
+| Qada | My List | App lock |
+| --- | --- | --- |
+| _docs/screenshots/qada.png (todo)_ | _docs/screenshots/my-list.png (todo)_ | _docs/screenshots/lock.png (todo)_ |
 
-When you're ready, run:
+## Privacy
+
+- No network access, no backend, no accounts, no analytics, no ads.
+- Everything is stored on your device only (AsyncStorage). Nothing leaves the phone.
+- The app lock relies on the operating system; the app never sees your fingerprint, face or PIN.
+- Reminders are local notifications scheduled on the device.
+
+## Tech stack
+
+Expo (SDK 58) and Expo Router, React Native, TypeScript (strict), Zustand with AsyncStorage persistence, date-fns, react-native-svg, `expo-notifications` (local DAILY triggers), `expo-local-authentication`, `expo-haptics`. Business rules live in pure, unit-tested functions in `src/domain/`.
+
+## Run it
+
+Requires Node 20+ and the Expo Go app on an Android phone (same Wi-Fi as the laptop).
 
 ```bash
-npm run reset-project
+npm ci
+npx expo start        # scan the QR code with Expo Go
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Checks:
 
-### Other setup steps
+```bash
+npm run typecheck
+npm test
+npm run lint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Notes for Expo Go: local notifications and the biometric prompt work on Android. Remote push does not (the app does not use it).
 
-## Learn more
+## Build the Android APK
 
-To learn more about developing your project with Expo, look at the following resources:
+Logged in to EAS (`npx eas-cli login`):
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+eas build -p android --profile preview
+```
 
-## Join the community
+The build runs in the cloud and produces an installable `.apk` (profile in `eas.json`). Offline fallback (needs JDK 17 and the Android SDK):
 
-Join our community of developers creating universal apps.
+```bash
+npx expo prebuild -p android
+npx expo run:android --variant release
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+App icons are generated from `assets/source/icon.svg` with `node scripts/make-icons.mjs`.
+
+## Project layout
+
+```
+app/            routes (Expo Router)       src/domain/    pure logic + tests
+src/components/ shared UI                  src/store/     Zustand store, selectors
+src/features/   lock/, reminders/          src/i18n/      all user-facing strings
+src/theme/      tokens, ThemeProvider      docs/          specs and agent logs
+```
