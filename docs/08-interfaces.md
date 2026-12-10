@@ -232,12 +232,14 @@ export function useTheme(): { colors: Palette; scheme: 'dark' | 'light'; radius:
 ```
 
 ```ts
-// src/i18n/en.ts — flat nested object, `as const`
-export const en = { common: { cancel: 'Cancel', save: 'Save', delete: 'Delete', ... }, tabs: {...}, home: {...}, muhasabah: {...}, ... } as const;
+// src/i18n/en/<namespace>.ts — one file per namespace, owned by one agent (docs/09-agents.md)
+export default { cancel: 'Cancel', save: 'Save', delete: 'Delete' } as const;   // e.g. en/common.ts
+// src/i18n/en.ts — only imports and merges, owned by ui
+import common from './en/common'; /* … */ export const en = { common, tabs, /* … */ } as const;
 // src/i18n/t.ts
 export function t(key: string, vars?: Record<string, string | number>): string; // dot path, '{n}' interpolation; returns key if missing (and console.warn in __DEV__)
 ```
-Key namespaces: `common, tabs, prayers, status, home, muhasabah, report, qada, myList, item, schedule, onboarding, settings, lock, reminders, toast, a11y`. Each task adds the keys its screens need.
+Key namespaces and owners: ui `common, tabs, a11y` · core `prayers, status, schedule` · daily `muhasabah, home, report, onboarding, toast` · manage `myList, item, qada, settings` · platform `lock, reminders`. Add keys only to your own namespace files.
 
 ---
 

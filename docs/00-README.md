@@ -12,10 +12,14 @@
 | `06-tasks.md` | Ordered tasks T01–T20 by day, cut list | Elias (dispatch), agents |
 | `07-presets.md` | Azkar & deed preset content (proof-read Arabic) | agents, Elias |
 | `08-interfaces.md` | Exact contracts: versions, function signatures, component props, routes | every agent, every task |
+| `09-agents.md` | The 5-agent team: roles, file ownership, order, worktrees, launch + merge | Elias, every agent |
+| `progress/<agent>.md` | Each agent's log: ticks, notes, phone checks, requests | agents write, Elias reads |
 | `PROGRESS.md` | Live checklist, decisions, questions, bugs | agents write, Elias reads |
 | `../design/v2/*.html` | Draft 2 screen references (from the design canvas) | agents |
 
 ## How Elias runs the build
+**Current way: 5 parallel agents, see `docs/09-agents.md`.** The steps below are the older one-session-at-a-time way and still work.
+
 1. Open Claude Code (Sonnet) in this folder.
 2. Prompt: `Do task T01 from docs/06-tasks.md. Follow AGENTS.md.`
 3. When it finishes: run it on the phone (`npx expo start`), glance at PROGRESS.md, then next task in a **fresh session**.

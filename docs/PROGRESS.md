@@ -1,6 +1,6 @@
 # PROGRESS
 
-Agents: tick your task, add a short note, keep newest notes at the top of each section.
+Kept by Elias / the coordinator. **Agents don't edit this file**: they write to `docs/progress/<agent>.md` (team setup: `docs/09-agents.md`). Ticks below are copied from those logs.
 
 ## Environment (checked 10 Dec)
 Node 24.18 · npm 11 · git 2.53 · OpenJDK 17 (JAVA_HOME set in ~/.bashrc) · Android SDK 36/37, build-tools 36, emulator + KVM, AVD `Medium_Phone_API_37.0` · Android Studio (snap) · EAS CLI 27.7 logged in. Not installed: Watchman (optional), Android cmdline-tools (only for local builds without Studio). Phone: latest Expo Go from Play Store (SDK 58).

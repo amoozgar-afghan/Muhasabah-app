@@ -2,9 +2,13 @@
 
 Deadline: **Sun 13 Dec 11:59 PM ET = Mon 14 Dec 9:29 AM Kabul**. Sunday is only for demo video + submission. **Feature freeze: Sat 12 Dec 6 PM Kabul.**
 
-How to use: give one Sonnet agent one task at a time ("Do task T05. Read AGENTS.md first."). Tasks are sized for ~30–90 min of agent work. Do them in order unless marked *parallel-safe*. After each task the agent ticks it in `docs/PROGRESS.md` and commits.
+How to use: five Sonnet agents (core, ui, daily, manage, platform) each own a set of tasks and files; see **`docs/09-agents.md`** for owners, waves, worktrees and launch commands. Tasks are sized for ~30–90 min of agent work. After each task the agent ticks it in its own log `docs/progress/<agent>.md`, commits, and runs `scripts/agent-merge.sh`.
 
-**Every task:** read `AGENTS.md`, `docs/PROGRESS.md`, and `docs/08-interfaces.md` (exact names and signatures; don't invent your own). "Files" = what you create or change; touch nothing else unless it blocks you. "Done when" items are checks you run or describe; list the device checks for Elias in PROGRESS.
+Owners: T01 done · **core** T03, T17 · **ui** T02, T04, T18 · **daily** T05, T06, T11, T12, T10 · **manage** T07, T08, T09, T15, T16 · **platform** T13, T14, T19, T20.
+
+Wherever a task below says `en.ts`, it means **your own namespace files** in `src/i18n/en/` (08 §4).
+
+**Every task:** read `AGENTS.md`, `docs/PROGRESS.md`, and `docs/08-interfaces.md` (exact names and signatures; don't invent your own). "Files" = what you create or change; touch nothing else unless it blocks you. "Done when" items are checks you run or describe; list the device checks for Elias in your log (`docs/progress/<agent>.md`).
 
 Legend: **Must** = needed for the demo. **Should** = do if on time. **Could** = cut first.
 
@@ -26,7 +30,7 @@ Legend: **Must** = needed for the demo. **Should** = do if on time. **Could** = 
 **Done when:** `npm run typecheck`, `npm test`, `npm run lint` pass; `npx expo start` shows "Muhasabah" in Expo Go (Elias scans); `npx expo-doctor` has no errors (warnings ok, note them).
 
 ### T02 · Theme, fonts, base components — Must (*parallel-safe with T03*)
-**Files:** `src/theme/{tokens.ts,ThemeProvider.tsx,fonts.ts}`, `src/components/{Text,Star,StarWatermark,Card,ArchCard,Pill,Toggle,Segmented,CheckCircle,StepDots,Bar,ProgressRing,SavedPill,ScreenHeader,Sheet,Toast,icons}.tsx`, `src/i18n/{en.ts,t.ts}`, `app/_layout.tsx`, `app/dev-components.tsx`.
+**Files:** `src/theme/{tokens.ts,ThemeProvider.tsx,fonts.ts}`, `src/components/{Text,Star,StarWatermark,Card,ArchCard,Pill,Toggle,Segmented,CheckCircle,StepDots,Bar,ProgressRing,SavedPill,ScreenHeader,Sheet,Toast,icons}.tsx`, `src/i18n/{en.ts,t.ts}` + an empty `src/i18n/en/<ns>.ts` for every namespace in 08 §4, `app/_layout.tsx`, `app/dev-components.tsx`.
 - Tokens exactly per `docs/05-design-tokens.md` + `onPopover` (08 §4). Fonts via `useFonts` in `app/_layout.tsx` with `SplashScreen.preventAutoHideAsync()` / `hideAsync()` when loaded.
 - `ThemeProvider` reads `settings.theme`/`arabicSize`: until T03 lands use a local constant `{ theme: 'dark', arabicSize: 'large' }` with a `// T03: read from store` comment. If T03 is already merged, read `useSettings()`.
 - Props exactly per 08 §5. `SavedPill` until T03: accept an optional `at?: number` prop for the gallery.
@@ -55,6 +59,7 @@ Legend: **Must** = needed for the demo. **Should** = do if on time. **Could** = 
 - `app/index.tsx`: `<Redirect href={onboarded ? '/(tabs)' : '/onboarding'} />`. Placeholder onboarding has a button "Continue" calling `completeOnboarding({ presetIds: [], reminderTime: {hour:21, minute:30} })`.
 - `TabBar` (custom `tabBar` prop): per 05 "Floating nav"; labels Home · Report · Muhasabah · Qada · My List; `accessibilityRole="tab"`, `accessibilityState={{ selected }}`; bottom = `insets.bottom + 18`. Center star 64px lifted −30 with Crescent icon.
 - Each placeholder tab: `ScreenHeader` + `StarWatermark`, bottom padding 120. Home has the gear → `router.push('/settings')`.
+- Also create a placeholder file for every other route in 08 §7 (settings, item/[id], add/*, schedule/[id], report-range, qada-add) so daily and manage only replace files.
 **Done when:** all 5 tabs and Settings navigate on the phone; bar matches `design/v2/Home.html`; fresh install shows onboarding placeholder, after Continue the tabs, and a reload keeps you on tabs.
 
 ### T05 · Muhasabah — Obligatory — Must
@@ -80,7 +85,7 @@ Legend: **Must** = needed for the demo. **Should** = do if on time. **Could** = 
 **Done when:** tapping chips tonight sets `plans[today+1]` (unit-test `togglePlan` + `itemsDueTomorrowForPlan`); selecting yesterday's chip shows PLANNED on rows that were planned for yesterday (plan from the day-before chip to set this up); flexible item done on another day of the week shows dimmed.
 
 ### T07 · My List + item form — Must
-**Files:** `app/(tabs)/my-list.tsx`, `app/add/custom.tsx`, `app/item/[id].tsx`, `src/components/ItemForm.tsx`, `src/components/WeekdayChips.tsx`, `en.ts`. `scheduleSummary` lives in `src/domain/schedule.ts` (add tests if T03 didn't).
+**Files:** `app/(tabs)/my-list.tsx`, `app/add/custom.tsx`, `app/item/[id].tsx`, `src/components/ItemForm.tsx`, `src/components/WeekdayChips.tsx`, `en.ts`. Use core's `scheduleSummary` from `src/domain/schedule.ts`; if its output is wrong, file a Request to core.
 - Design `design/v2/MyList.html`, `design/v2/AddItem.html`. Form fields + validation per 04 §6 and 03 "Schedule options". Title required (1–60 chars). Weekdays need ≥1 day. Save disabled until valid. Delete → `Alert` confirm → `deleteItem` → `router.back()`.
 - My List buttons: "Add zikr" → `/add/zikr`, "Add good deed" → `/add/deed` (until T08 exists, route to `/add/custom?kind=…`).
 **Done when:** create, edit, pause, delete a zikr and a deed; Muhasabah reflects it immediately; paused item disappears from Muhasabah but its old marks still count in Report.
@@ -113,16 +118,16 @@ Legend: **Must** = needed for the demo. **Should** = do if on time. **Could** = 
 **Done when:** week totals equal the Home week card; custom range 25 Nov – 5 Dec works; › disabled on the current week/month.
 
 ### T13 · Reminders (notifications) — Must
-**Files:** `src/features/reminders/reminderService.ts`, `app/_layout.tsx` (handler + deep link hook), call sites in `app/onboarding.tsx`, `app/settings.tsx` (if they exist).
+**Files:** `src/features/reminders/reminderService.ts`, `app/_layout.tsx` (handler + deep link hook). Call sites in Onboarding (daily, T10) and Settings (manage, T16) are not yours.
 - 08 §6 exactly. Nudge: second DAILY trigger 23:00, body "If you haven't yet, take a minute for Muhasabah." Content: title/body from 07 "Strings", `data: { url: '/muhasabah' }`.
-- Dev helper (`__DEV__` only, in Settings if it exists): "Test reminder in 10 s" with a TIME_INTERVAL trigger.
+- Dev helper: export `scheduleTestReminder(seconds)` (TIME_INTERVAL trigger); manage adds the `__DEV__` Settings row.
 **Done when (phone):** reminder set 2 min ahead arrives; tapping it with the app killed opens Muhasabah; turning reminders off → `getAllScheduledNotificationsAsync()` returns [] (log it).
 
 ### T14 · App lock — Must (Elias's explicit requirement)
-**Files:** `src/features/lock/{lockService.ts,LockGate.tsx,LockScreen.tsx}`, `app/_layout.tsx` (wrap), Settings privacy row if Settings exists.
+**Files:** `src/features/lock/{lockService.ts,LockGate.tsx,LockScreen.tsx}`, `app/_layout.tsx` (wrap). The Settings toggle is manage's (T16) and calls `enableLock()`.
 - 08 §6 + the flow in 02 "App lock flow" (incl. `authInProgress` ref). Privacy cover shows on `inactive` and `background` while `appLock` is on. Lock state lives in a React ref/state in LockGate, never persisted.
 - Expo Go note: biometrics work in Expo Go on Android. Face ID on iOS needs a dev build (not needed for the demo).
-**Done when (phone):** fingerprint prompt appears, "Use PIN/pattern" fallback works; with only PIN/pattern set the credential prompt appears; with no screen lock the toggle stays off and shows "Set a screen lock on your phone first"; app switcher shows the cover; no prompt loop after unlock; lock-after 1 min respected.
+**Done when (phone):** (test with a temporary `__DEV__` button inside LockScreen's file or a dev route you own, since Settings may not exist yet) fingerprint prompt appears, "Use PIN/pattern" fallback works; with only PIN/pattern set the credential prompt appears; with no screen lock the toggle stays off and shows "Set a screen lock on your phone first"; app switcher shows the cover; no prompt loop after unlock; lock-after 1 min respected.
 
 ### T15 · Qada — Must
 **Files:** `app/(tabs)/qada.tsx`, `app/qada-add.tsx`, `src/components/QadaRow.tsx`, `en.ts`.
@@ -136,26 +141,26 @@ Legend: **Must** = needed for the demo. **Should** = do if on time. **Could** = 
 - Effects per 03 "Settings effects"; export/reset per 03.
 **Done when:** each row visibly changes something (theme flips; week start moves the Home grid; Hijri offset moves the Home date; qada toggle adds/removes the deed on Qada; reset returns to onboarding).
 
-**Friday checkpoint:** every tab works end-to-end on the phone with real data. Bugs go into `docs/PROGRESS.md`.
+**Friday checkpoint:** every tab works end-to-end on the phone with real data. Bugs go into the owning agent's log under Requests.
 
 ---
 
 ## Saturday 12 Dec — demo data, polish, freeze
 
 ### T17 · Demo seed — Must
-**Files:** `src/store/demoSeed.ts`, `src/store/__tests__/demoSeed.test.ts`, Settings dev row, Home title long-press (`__DEV__`).
+**Files:** `src/store/demoSeed.ts`, `src/store/__tests__/demoSeed.test.ts`. (The Settings dev row is manage's in T16; the Home long-press is daily's in T11.)
 - Exactly 03 "Demo seed contents". Deterministic (`mulberry32(1447)`), relative to `today`.
 **Done when:** test asserts `currentStreak === 12`, today has 4 of 5 prayers, `prayerOwed('fajr') ≥ 30`, fasting base 6; one tap gives that state on the phone.
 
 ### T18 · Polish pass — Should
 Remove `app/dev-components.tsx` and the T05 dev button. Empty states everywhere. Light theme check on every screen. Arabic size applied. a11y labels on all icon buttons. Press feedback (opacity 0.7). `KeyboardAvoidingView` in forms. Long titles `numberOfLines={1}`. 360dp-wide screen check (emulator "Small Phone"). RTL smoke test: temporarily `I18nManager.forceRTL(true)`, reload, check, revert.
-**Done when:** checklist above ticked in PROGRESS with any leftovers listed.
+**Done when:** checklist above ticked in your log with any leftovers listed.
 
 ### T19 · Release build — Must
 **Files:** `assets/images/{icon.png,adaptive-icon.png,splash-icon.png}`, `app.json` (icon/adaptiveIcon/splash), `eas.json`.
 - Icon: brass 8-point star (05 Motifs polygon) with crescent on `#0E2420`, 1024×1024; adaptive foreground with 66% safe zone; write the SVG to `assets/source/icon.svg`, then `npm i -D @resvg/resvg-js` and a script `scripts/make-icons.mjs` that renders the PNGs (the laptop has no rsvg/ImageMagick).
 - Build: `eas build -p android --profile preview` (Elias's account is logged in on the laptop; build runs in the cloud; ~15–30 min queue). Fallback: `npx expo prebuild -p android && npx expo run:android --variant release` (needs JDK 17 + SDK, both present).
-**Done when:** APK installed on Elias's phone; lock + reminder + deep link verified in the release build; APK path/URL in PROGRESS.
+**Done when:** APK installed on Elias's phone; lock + reminder + deep link verified in the release build; APK path/URL in your log.
 
 ### T20 · README + submission assets — Must
 `README.md` (what/why, features, screenshots, tech, how to run, privacy statement: no network, no accounts, data stays on device). Screenshots from the device into `docs/screenshots/`.
