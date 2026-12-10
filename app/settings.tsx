@@ -1,16 +1,311 @@
-import { View } from 'react-native';
-import { ScreenHeader } from '@/components/ScreenHeader';
-import { Meta } from '@/components/Text';
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import React, { useMemo, useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Card } from '@/components/Card';
+import { ChevronLeft } from '@/components/icons';
+import { OptionModal, type Option } from '@/components/manage/OptionModal';
+import { SettingsRow } from '@/components/SettingsRow';
+import { StarWatermark } from '@/components/StarWatermark';
+import { showToast } from '@/components/Toast';
+import { Meta, Title } from '@/components/Text';
+import { formatHijri, toHijri } from '@/domain/hijri';
+import {
+  ARABIC_SIZES,
+  formatTime,
+  HIJRI_OFFSETS,
+  LOCK_AFTER,
+  THEMES,
+  WEEK_STARTS,
+} from '@/domain/manage-settings';
+import type { Settings } from '@/domain/types';
+import { enableLock } from '@/features/lock/lockService';
+import { ensurePermission, scheduleTestReminder, syncReminders } from '@/features/reminders/reminderService';
 import { t } from '@/i18n/t';
+import { useItems, useSettings, useToday } from '@/store/selectors';
+import { DEFAULT_SETTINGS, useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
-// Placeholder (T04); replaced by T16 (Settings).
+type PickerId = 'lockAfter' | 'theme' | 'arabic' | 'week' | 'hijri';
+
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Meta style={{ fontWeight: '800', letterSpacing: 0.6, paddingLeft: 4 }}>{title}</Meta>
+      <Card style={{ paddingVertical: 4, paddingHorizontal: 16, borderRadius: 22 }}>{children}</Card>
+      {note ? <Meta style={{ paddingHorizontal: 4, lineHeight: 18 }}>{note}</Meta> : null}
+    </View>
+  );
+}
+
 export default function SettingsScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const s = useSettings();
+  const today = useToday();
+  const deeds = useItems('deed');
+  const updateSettings = useAppStore((st) => st.updateSettings);
+  const updateItem = useAppStore((st) => st.updateItem);
+  const [picker, setPicker] = useState<PickerId | null>(null);
+  const [iosTime, setIosTime] = useState(false);
+
+  const apply = async (patch: Partial<Settings>) => {
+    updateSettings(patch);
+    await syncReminders(useAppStore.getState().settings);
+  };
+
+  const toggleReminder = async (v: boolean) => {
+    if (v) {
+      const ok = await ensurePermission();
+      if (!ok) {
+        Alert.alert(t('settings.nightly'), t('settings.permissionDenied'));
+        return;
+      }
+    }
+    await apply({ reminderEnabled: v });
+  };
+
+  const toggleLock = async (v: boolean) => {
+    if (!v) {
+      updateSettings({ appLock: false });
+      return;
+    }
+    const r = await enableLock();
+    if (r.ok) updateSettings({ appLock: true });
+    else if (r.reason !== 'cancelled') Alert.alert(t('settings.appLock'), r.message ?? t('settings.lockFailed'));
+  };
+
+  const timeDate = new Date(2000, 0, 1, s.reminderTime.hour, s.reminderTime.minute);
+  const pickTime = () => {
+    if (Platform.OS === 'android') {
+      DateTimePickerAndroid.open({
+        value: timeDate,
+        mode: 'time',
+        is24Hour: false,
+        onChange: (e, d) => {
+          if (e.type === 'set' && d) void apply({ reminderTime: { hour: d.getHours(), minute: d.getMinutes() } });
+        },
+      });
+    } else {
+      setIosTime((v) => !v);
+    }
+  };
+
+  const hijriLabel = (o: number) => {
+    if (o === 0) return t('settings.hijriNone');
+    const n = Math.abs(o);
+    const key = o > 0 ? (n === 1 ? 'hijriPlus' : 'hijriPlusMany') : n === 1 ? 'hijriMinus' : 'hijriMinusMany';
+    return t(`settings.${key}`, { n });
+  };
+
+  const hijriFor = (o: number) => formatHijri(toHijri(today, o));
+
+  const pickers = useMemo((): Record<PickerId, { title: string; options: Option[]; selected: string; apply(k: string): void }> => ({
+    lockAfter: {
+      title: t('settings.lockAfter'),
+      options: LOCK_AFTER.map((v) => ({ key: String(v), label: t(`settings.lockAfterOptions.${v}`) })),
+      selected: String(s.lockAfterMs),
+      apply: (k) => updateSettings({ lockAfterMs: Number(k) as Settings['lockAfterMs'] }),
+    },
+    theme: {
+      title: t('settings.theme'),
+      options: THEMES.map((v) => ({ key: v, label: t(`settings.themeOptions.${v}`) })),
+      selected: s.theme,
+      apply: (k) => updateSettings({ theme: k as Settings['theme'] }),
+    },
+    arabic: {
+      title: t('settings.arabicSize'),
+      options: ARABIC_SIZES.map((v) => ({ key: v, label: t(`settings.arabicOptions.${v}`) })),
+      selected: s.arabicSize,
+      apply: (k) => updateSettings({ arabicSize: k as Settings['arabicSize'] }),
+    },
+    week: {
+      title: t('settings.weekStarts'),
+      options: WEEK_STARTS.map((v) => ({ key: String(v), label: t(`settings.weekOptions.${v}`) })),
+      selected: String(s.weekStartsOn),
+      apply: (k) => updateSettings({ weekStartsOn: Number(k) as Settings['weekStartsOn'] }),
+    },
+    hijri: {
+      title: t('settings.hijri'),
+      options: HIJRI_OFFSETS.map((v) => ({
+        key: String(v),
+        label: hijriLabel(v),
+        sub: formatHijri(toHijri(today, v)),
+      })),
+      selected: String(s.hijriOffset),
+      apply: (k) => updateSettings({ hijriOffset: Number(k) as Settings['hijriOffset'] }),
+    },
+  }), [s, today, updateSettings]);
+
+  const active = picker ? pickers[picker] : null;
+
+  const exportData = () => {
+    void Share.share({ title: t('settings.exportTitle'), message: useAppStore.getState().exportData() });
+  };
+
+  const reset = () =>
+    Alert.alert(t('settings.resetTitle'), t('settings.resetBody'), [
+      { text: t('settings.cancel'), style: 'cancel' },
+      {
+        text: t('settings.reset'),
+        style: 'destructive',
+        onPress: () =>
+          Alert.alert(t('settings.resetConfirmTitle'), t('settings.resetConfirmBody'), [
+            { text: t('settings.cancel'), style: 'cancel' },
+            {
+              text: t('settings.resetDo'),
+              style: 'destructive',
+              onPress: async () => {
+                useAppStore.getState().resetAll();
+                await syncReminders(DEFAULT_SETTINGS);
+                router.replace('/onboarding');
+              },
+            },
+          ]),
+      },
+    ]);
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScreenHeader title={t('a11y.settings')} />
-      <Meta style={{ paddingHorizontal: 20, paddingTop: 16 }}>{t('common.comingSoon')}</Meta>
+      <StarWatermark />
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: 20, paddingBottom: insets.bottom + 40, gap: 18 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.back')}
+            onPress={() => router.back()}
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginStart: -10 }}
+          >
+            <ChevronLeft size={22} color={colors.text} />
+          </Pressable>
+          <Title accessibilityRole="header" style={{ fontSize: 28 }}>
+            {t('settings.title')}
+          </Title>
+        </View>
+
+        <Section title={t('settings.reminders')}>
+          <SettingsRow
+            first
+            title={t('settings.nightly')}
+            sub={t('settings.nightlySub')}
+            toggle={{ value: s.reminderEnabled, onChange: (v) => void toggleReminder(v) }}
+          />
+          <SettingsRow
+            title={t('settings.reminderTime')}
+            value={formatTime(s.reminderTime.hour, s.reminderTime.minute)}
+            onPress={pickTime}
+          />
+          {iosTime && Platform.OS === 'ios' ? (
+            <DateTimePicker
+              value={timeDate}
+              mode="time"
+              display="spinner"
+              onChange={(_, d) => d && void apply({ reminderTime: { hour: d.getHours(), minute: d.getMinutes() } })}
+            />
+          ) : null}
+          <SettingsRow
+            title={t('settings.nudge')}
+            sub={t('settings.nudgeSub')}
+            toggle={{
+              value: s.nudgeEnabled,
+              onChange: (v) => void apply({ nudgeEnabled: v }),
+              disabled: !s.reminderEnabled,
+            }}
+          />
+        </Section>
+
+        <Section title={t('settings.privacy')}>
+          <SettingsRow
+            first
+            title={t('settings.appLock')}
+            sub={t('settings.appLockSub')}
+            toggle={{ value: s.appLock, onChange: (v) => void toggleLock(v) }}
+          />
+          <SettingsRow
+            title={t('settings.lockAfter')}
+            value={t(`settings.lockAfterOptions.${s.lockAfterMs}`)}
+            onPress={() => setPicker('lockAfter')}
+          />
+        </Section>
+
+        <Section title={t('settings.qada')} note={t('settings.qadaNote')}>
+          <SettingsRow first title={t('settings.qadaPrayers')} trailingText={t('settings.always')} />
+          {deeds.length === 0 ? (
+            <SettingsRow title={t('settings.noDeeds')} />
+          ) : (
+            deeds.map((d) => (
+              <SettingsRow
+                key={d.id}
+                title={d.title}
+                toggle={{ value: d.allowQada, onChange: (v) => updateItem(d.id, { allowQada: v }) }}
+              />
+            ))
+          )}
+        </Section>
+
+        <Section title={t('settings.appearance')}>
+          <SettingsRow first title={t('settings.theme')} value={t(`settings.themeOptions.${s.theme}`)} onPress={() => setPicker('theme')} />
+          <SettingsRow title={t('settings.arabicSize')} value={t(`settings.arabicOptions.${s.arabicSize}`)} onPress={() => setPicker('arabic')} />
+          <SettingsRow title={t('settings.weekStarts')} value={t(`settings.weekOptions.${s.weekStartsOn}`)} onPress={() => setPicker('week')} />
+          <SettingsRow
+            title={t('settings.hijri')}
+            sub={t('settings.hijriToday', { date: hijriFor(s.hijriOffset) })}
+            value={hijriLabel(s.hijriOffset)}
+            onPress={() => setPicker('hijri')}
+          />
+        </Section>
+
+        <Section title={t('settings.data')}>
+          <SettingsRow first title={t('settings.export')} sub={t('settings.exportSub')} onPress={exportData} value={'›'} />
+          <SettingsRow title={t('settings.reset')} sub={t('settings.resetSub')} onPress={reset} value={'›'} />
+        </Section>
+
+        {__DEV__ ? (
+          <Section title={t('settings.dev')}>
+            <SettingsRow
+              first
+              title={t('settings.loadDemo')}
+              sub={t('settings.loadDemoSub')}
+              value={'›'}
+              onPress={() => {
+                useAppStore.getState().loadDemoData();
+                showToast(t('settings.loadDemo'));
+              }}
+            />
+            <SettingsRow
+              title={t('settings.testReminder')}
+              sub={t('settings.testReminderSub')}
+              value={'›'}
+              onPress={() => {
+                void scheduleTestReminder(120).then(() => showToast(t('settings.testScheduled')));
+              }}
+            />
+          </Section>
+        ) : null}
+
+        <Section title={t('settings.about')}>
+          <SettingsRow first title={t('settings.version')} trailingText={Constants.expoConfig?.version ?? '1.0.0'} />
+          <View style={{ paddingVertical: 14 }}>
+            <Meta style={{ lineHeight: 19, fontStyle: 'italic' }}>{t('settings.hadith')}</Meta>
+          </View>
+        </Section>
+      </ScrollView>
+
+      {active ? (
+        <OptionModal
+          visible
+          title={active.title}
+          options={active.options}
+          selected={active.selected}
+          onSelect={active.apply}
+          onClose={() => setPicker(null)}
+        />
+      ) : null}
     </View>
   );
 }
