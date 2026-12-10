@@ -1,1 +1,20 @@
-export default {} as const;
+export default {
+  skip: 'Skip',
+  title: 'What will you hold yourself to?',
+  sub: 'Pick a few to start. Add your own or change them any time in My List.',
+  prayersTitle: 'Five daily prayers',
+  prayersSub: 'Always tracked',
+  locked: 'Locked on',
+  nameLabel: 'Your name (optional)',
+  namePlaceholder: 'For your greeting on Home',
+  reminderTitle: 'Nightly Muhasabah reminder',
+  reminderSub: 'Review today, plan tomorrow',
+  reminderTimeLabel: 'Reminder time: {time}',
+  cta: 'Continue with {n} picks',
+  ctaOne: 'Continue with 1 pick',
+  ctaNone: 'Continue',
+  selected: 'Selected',
+  notSelected: 'Not selected',
+  am: 'AM',
+  pm: 'PM',
+} as const;
