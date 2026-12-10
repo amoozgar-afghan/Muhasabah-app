@@ -1,0 +1,98 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AppState as RNAppState } from 'react-native';
+import { addDays, fromKey, todayKey } from '../domain/dates';
+import { dayProgress } from '../domain/progress';
+import { qadaSummary } from '../domain/qada';
+import { buildReport } from '../domain/report';
+import { dueItemsOn } from '../domain/schedule';
+import { currentStreak, last7Nights } from '../domain/streak';
+import type { Category, DateKey, ItemKind, PersistedState, Settings } from '../domain/types';
+import { useAppStore } from './useAppStore';
+
+/** The persisted slices as one memoised object (stable between unrelated store changes). */
+function usePersistedSlices(): PersistedState {
+  const items = useAppStore((s) => s.items);
+  const prayers = useAppStore((s) => s.prayers);
+  const itemLogs = useAppStore((s) => s.itemLogs);
+  const plans = useAppStore((s) => s.plans);
+  const qada = useAppStore((s) => s.qada);
+  const settings = useAppStore((s) => s.settings);
+  const onboarded = useAppStore((s) => s.onboarded);
+  const profile = useAppStore((s) => s.profile);
+  return useMemo(
+    () => ({ schemaVersion: 1, onboarded, profile, items, prayers, itemLogs, plans, qada, settings }),
+    [onboarded, profile, items, prayers, itemLogs, plans, qada, settings],
+  );
+}
+
+/** Today's key; refreshes when the app returns to the foreground or local midnight passes. */
+export function useToday(): DateKey {
+  const [today, setToday] = useState<DateKey>(() => todayKey());
+  useEffect(() => {
+    const refresh = () => setToday((cur) => {
+      const now = todayKey();
+      return now === cur ? cur : now;
+    });
+    const sub = RNAppState.addEventListener('change', (st) => {
+      if (st === 'active') refresh();
+    });
+    const nextMidnight = fromKey(addDays(today, 1)).getTime();
+    const timer = setTimeout(refresh, Math.max(1000, nextMidnight - Date.now() + 500));
+    return () => {
+      sub.remove();
+      clearTimeout(timer);
+    };
+  }, [today]);
+  return today;
+}
+
+export function useDayProgress(date: DateKey) {
+  const state = usePersistedSlices();
+  return useMemo(() => dayProgress(state, date), [state, date]);
+}
+
+export function useDueItems(date: DateKey, filter?: { kind?: ItemKind; category?: Category }) {
+  const state = usePersistedSlices();
+  const kind = filter?.kind;
+  const category = filter?.category;
+  return useMemo(() => dueItemsOn(state, date, { kind, category }), [state, date, kind, category]);
+}
+
+export function useStreak() {
+  const state = usePersistedSlices();
+  const today = useToday();
+  return useMemo(
+    () => ({ count: currentStreak(state, today), nights: last7Nights(state, today) }),
+    [state, today],
+  );
+}
+
+export function useReport(from: DateKey, to: DateKey) {
+  const state = usePersistedSlices();
+  const today = useToday();
+  return useMemo(
+    () => buildReport(state, from, to, today, state.settings.weekStartsOn),
+    [state, from, to, today],
+  );
+}
+
+export function useQadaSummary() {
+  const state = usePersistedSlices();
+  const today = useToday();
+  return useMemo(() => qadaSummary(state, today), [state, today]);
+}
+
+export function useItems(kind: ItemKind) {
+  const items = useAppStore((s) => s.items);
+  return useMemo(
+    () =>
+      Object.values(items)
+        .filter((i) => i.kind === kind && !i.deletedAt)
+        .sort((a, b) => a.order - b.order),
+    [items, kind],
+  );
+}
+
+export function useSettings(): Settings {
+  return useAppStore((s) => s.settings);
+}

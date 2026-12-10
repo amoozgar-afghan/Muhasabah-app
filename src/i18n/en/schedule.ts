@@ -1,1 +1,22 @@
-export default {} as const;
+export default {
+  everyDay: 'Every day',
+  timesADay: '{n} times a day · {rest}',
+  onceAWeek: 'Once a week',
+  onceAMonth: 'Once a month',
+  onceOn: 'Once · {date}',
+  until: '{base} · until {date}',
+  hijriDays: '{days} of each Hijri month',
+  and: '{a} & {b}',
+  range: '{a}–{b}',
+  weekday: {
+    0: 'Sun',
+    1: 'Mon',
+    2: 'Tue',
+    3: 'Wed',
+    4: 'Thu',
+    5: 'Fri',
+    6: 'Sat',
+  },
+  doneThisWeek: 'Done this week',
+  doneThisMonth: 'Done this month',
+} as const;

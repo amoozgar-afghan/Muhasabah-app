@@ -1,0 +1,111 @@
+export type DateKey = string; // 'YYYY-MM-DD', device-local
+export type ItemId = string;
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday
+
+export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
+export type PrayerName = (typeof PRAYERS)[number];
+export type PrayerStatus = 'masjid' | 'alone' | 'missed';
+
+export type ItemKind = 'zikr' | 'deed';
+export type Category = 'obligatory' | 'extra';
+export type DeedGroup = 'night' | 'quran' | 'charity' | 'other';
+
+export type Schedule =
+  | { type: 'daily' }
+  | { type: 'weekdays'; days: Weekday[] }
+  | { type: 'hijriDays'; days: number[] }
+  | { type: 'weeklyAny' }
+  | { type: 'monthlyAny' }
+  | { type: 'once'; date: DateKey };
+
+export interface Item {
+  id: ItemId;
+  kind: ItemKind;
+  presetId?: string;
+  title: string;
+  arabic?: string;
+  note?: string;
+  category: Category;
+  group: DeedGroup;
+  timesPerDay: number;
+  schedule: Schedule;
+  startDate: DateKey;
+  endDate?: DateKey;
+  active: boolean;
+  allowQada: boolean;
+  qadaSince?: DateKey;
+  order: number;
+  createdAt: number;
+  deletedAt?: number;
+}
+
+export interface QadaState {
+  prayerBase: Record<PrayerName, number>;
+  prayerMadeUp: Record<PrayerName, number>;
+  itemBase: Record<ItemId, number>;
+  itemMadeUp: Record<ItemId, number>;
+  log: { id: string; at: number; date: DateKey; target: PrayerName | ItemId; delta: 1 | -1 }[];
+}
+
+export interface Settings {
+  reminderEnabled: boolean;
+  reminderTime: { hour: number; minute: number };
+  nudgeEnabled: boolean;
+  appLock: boolean;
+  lockAfterMs: 0 | 60000 | 300000;
+  theme: 'dark' | 'light' | 'system';
+  arabicSize: 'normal' | 'large';
+  weekStartsOn: 0 | 1 | 6;
+  hijriOffset: -2 | -1 | 0 | 1 | 2;
+}
+
+export interface PersistedState {
+  schemaVersion: 1;
+  onboarded: boolean;
+  profile: { name?: string };
+  items: Record<ItemId, Item>;
+  prayers: Record<DateKey, Partial<Record<PrayerName, PrayerStatus>>>;
+  itemLogs: Record<DateKey, Record<ItemId, number>>;
+  plans: Record<DateKey, ItemId[]>;
+  qada: QadaState;
+  settings: Settings;
+}
+
+export type ZikrPickerCategory = 'morningEvening' | 'afterSalah' | 'beforeSleep' | 'anytime';
+export interface Preset {
+  id: string;
+  kind: ItemKind;
+  title: string;
+  arabic?: string;
+  note?: string;
+  category: Category;
+  group: DeedGroup;
+  timesPerDay: number;
+  schedule: Schedule;
+  allowQada: boolean;
+  pickerCategory?: ZikrPickerCategory;
+}
+export type QadaTarget = PrayerName | ItemId;
+export type DueStatus =
+  | { kind: 'fixed'; done: number; target: number }
+  | {
+      kind: 'flexible';
+      done: number;
+      target: 1;
+      doneElsewhere: boolean;
+      period: { from: DateKey; to: DateKey };
+    };
+export interface DueEntry {
+  item: Item;
+  status: DueStatus;
+}
+export interface Ratio {
+  done: number;
+  total: number;
+}
+export interface DayProgress {
+  prayers: Ratio;
+  azkar: Ratio;
+  deeds: Ratio;
+  pct: number;
+}

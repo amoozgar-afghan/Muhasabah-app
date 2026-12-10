@@ -1,0 +1,305 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { addDays, isEditable, todayKey } from '../domain/dates';
+import { newId } from '../domain/ids';
+import { presetById, presetToItem } from '../domain/presets';
+import { itemOwed, prayerOwed } from '../domain/qada';
+import { statusOn } from '../domain/schedule';
+import { PRAYERS } from '../domain/types';
+import type {
+  DateKey,
+  Item,
+  ItemId,
+  ItemKind,
+  PersistedState,
+  PrayerName,
+  PrayerStatus,
+  QadaState,
+  QadaTarget,
+  Settings,
+} from '../domain/types';
+import { buildDemoState } from './demoSeed';
+import { DEFAULT_SETTINGS, initialPersisted } from './defaults';
+import { migrate, SCHEMA_VERSION } from './migrations';
+
+export { DEFAULT_SETTINGS, initialPersisted };
+
+export interface AppState extends PersistedState {
+  hasHydrated: boolean;
+  lastSavedAt: number | null;
+  completeOnboarding(input: {
+    name?: string;
+    presetIds: string[];
+    reminderTime: { hour: number; minute: number };
+  }): void;
+  setPrayer(date: DateKey, prayer: PrayerName, status: PrayerStatus | null): void;
+  tapItem(date: DateKey, id: ItemId): void;
+  setItemCount(date: DateKey, id: ItemId, n: number): void;
+  togglePlan(date: DateKey, id: ItemId): void;
+  addItem(input: Omit<Item, 'id' | 'order' | 'createdAt'>): ItemId;
+  addPreset(presetId: string): ItemId | null;
+  updateItem(id: ItemId, patch: Partial<Omit<Item, 'id' | 'kind' | 'createdAt'>>): void;
+  setItemActive(id: ItemId, active: boolean): void;
+  deleteItem(id: ItemId): void;
+  /** Extra (not in 08 §3): set `order` of the given items to their index in `ids`. */
+  reorderItems(kind: ItemKind, ids: ItemId[]): void;
+  qadaMadeUp(target: QadaTarget): void;
+  qadaUndo(target: QadaTarget): void;
+  qadaAddBase(target: QadaTarget, n: number): void;
+  updateSettings(patch: Partial<Settings>): void;
+  exportData(): string;
+  resetAll(): void;
+  loadDemoData(): void;
+}
+
+const isPrayer = (t: string): t is PrayerName => (PRAYERS as readonly string[]).includes(t);
+
+function persistedOf(s: PersistedState): PersistedState {
+  return {
+    schemaVersion: s.schemaVersion,
+    onboarded: s.onboarded,
+    profile: s.profile,
+    items: s.items,
+    prayers: s.prayers,
+    itemLogs: s.itemLogs,
+    plans: s.plans,
+    qada: s.qada,
+    settings: s.settings,
+  };
+}
+
+function nextOrder(items: Record<ItemId, Item>): number {
+  let max = -1;
+  for (const i of Object.values(items)) if (i.order > max) max = i.order;
+  return max + 1;
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set, get) => {
+      /** Apply a patch and stamp lastSavedAt. */
+      const save = (patch: Partial<AppState>) => set({ ...patch, lastSavedAt: Date.now() });
+
+      return {
+        ...initialPersisted(),
+        hasHydrated: false,
+        lastSavedAt: null,
+
+        completeOnboarding: ({ name, presetIds, reminderTime }) => {
+          const now = Date.now();
+          const today = todayKey();
+          const items = { ...get().items };
+          let order = nextOrder(items);
+          for (const pid of Array.from(new Set(presetIds))) {
+            const p = presetById(pid);
+            if (!p) continue;
+            const id = newId();
+            items[id] = presetToItem(p, today, order++, id, now);
+          }
+          const trimmed = name?.trim();
+          save({
+            items,
+            profile: { name: trimmed ? trimmed : undefined },
+            settings: { ...get().settings, reminderTime },
+            onboarded: true,
+          });
+        },
+
+        setPrayer: (date, prayer, status) => {
+          if (!isEditable(date, todayKey())) return;
+          const prayers = { ...get().prayers };
+          const day = { ...(prayers[date] ?? {}) };
+          if (status === null) delete day[prayer];
+          else day[prayer] = status;
+          if (Object.keys(day).length === 0) delete prayers[date];
+          else prayers[date] = day;
+          save({ prayers });
+        },
+
+        tapItem: (date, id) => {
+          const s = get();
+          const item = s.items[id];
+          if (!item || item.deletedAt || !isEditable(date, todayKey())) return;
+          const status = statusOn(s, item, date);
+          if (!status) return;
+          if (status.kind === 'flexible' && status.doneElsewhere) return;
+          const n = s.itemLogs[date]?.[id] ?? 0;
+          const next = n >= item.timesPerDay ? 0 : n + 1;
+          writeCount(date, id, next);
+        },
+
+        setItemCount: (date, id, n) => {
+          const item = get().items[id];
+          if (!item || item.deletedAt || !isEditable(date, todayKey())) return;
+          const clamped = Math.max(0, Math.min(item.timesPerDay, Math.round(n)));
+          writeCount(date, id, clamped);
+        },
+
+        togglePlan: (date, id) => {
+          const today = todayKey();
+          if (date < addDays(today, -5) || date > addDays(today, 1)) return;
+          const item = get().items[id];
+          if (!item || item.deletedAt || item.category !== 'extra') return;
+          const plans = { ...get().plans };
+          const cur = plans[date] ?? [];
+          const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+          if (next.length === 0) delete plans[date];
+          else plans[date] = next;
+          save({ plans });
+        },
+
+        addItem: (input) => {
+          const id = newId();
+          const items = get().items;
+          const item: Item = {
+            ...input,
+            id,
+            order: nextOrder(items),
+            createdAt: Date.now(),
+            qadaSince: input.allowQada ? (input.qadaSince ?? input.startDate) : input.qadaSince,
+          };
+          save({ items: { ...items, [id]: item } });
+          return id;
+        },
+
+        addPreset: (presetId) => {
+          const p = presetById(presetId);
+          if (!p) return null;
+          const items = get().items;
+          if (Object.values(items).some((i) => i.presetId === presetId && !i.deletedAt)) return null;
+          const id = newId();
+          const item = presetToItem(p, todayKey(), nextOrder(items), id, Date.now());
+          save({ items: { ...items, [id]: item } });
+          return id;
+        },
+
+        updateItem: (id, patch) => {
+          const cur = get().items[id];
+          if (!cur) return;
+          const next: Item = { ...cur, ...patch };
+          if (patch.allowQada === true && !cur.allowQada) next.qadaSince = todayKey();
+          save({ items: { ...get().items, [id]: next } });
+        },
+
+        setItemActive: (id, active) => {
+          const cur = get().items[id];
+          if (!cur) return;
+          save({ items: { ...get().items, [id]: { ...cur, active } } });
+        },
+
+        deleteItem: (id) => {
+          const cur = get().items[id];
+          if (!cur || cur.deletedAt) return;
+          save({ items: { ...get().items, [id]: { ...cur, deletedAt: Date.now() } } });
+        },
+
+        reorderItems: (kind, ids) => {
+          const items = { ...get().items };
+          ids.forEach((id, index) => {
+            const cur = items[id];
+            if (cur && cur.kind === kind) items[id] = { ...cur, order: index };
+          });
+          save({ items });
+        },
+
+        qadaMadeUp: (target) => {
+          const s = get();
+          const today = todayKey();
+          const owed = isPrayer(target) ? prayerOwed(s, target) : itemOwed(s, target, today);
+          if (owed <= 0) return;
+          const qada = bumpMadeUp(s.qada, target, 1);
+          qada.log = [...qada.log, { id: newId(), at: Date.now(), date: today, target, delta: 1 }];
+          save({ qada });
+        },
+
+        qadaUndo: (target) => {
+          const s = get();
+          let idx = -1;
+          for (let i = s.qada.log.length - 1; i >= 0; i--) {
+            if (s.qada.log[i].target === target) {
+              idx = i;
+              break;
+            }
+          }
+          if (idx < 0) return;
+          const qada = bumpMadeUp(s.qada, target, -1);
+          qada.log = s.qada.log.filter((_, i) => i !== idx);
+          save({ qada });
+        },
+
+        qadaAddBase: (target, n) => {
+          const q = get().qada;
+          const qada: QadaState = {
+            ...q,
+            prayerBase: { ...q.prayerBase },
+            itemBase: { ...q.itemBase },
+          };
+          if (isPrayer(target)) qada.prayerBase[target] = Math.max(0, qada.prayerBase[target] + n);
+          else qada.itemBase[target] = Math.max(0, (qada.itemBase[target] ?? 0) + n);
+          save({ qada });
+        },
+
+        updateSettings: (patch) => save({ settings: { ...get().settings, ...patch } }),
+
+        exportData: () =>
+          JSON.stringify(
+            {
+              ...persistedOf(get()),
+              app: 'muhasabah',
+              schemaVersion: SCHEMA_VERSION,
+              exportedAt: new Date().toISOString(),
+            },
+            null,
+            2,
+          ),
+
+        resetAll: () => set({ ...initialPersisted(), lastSavedAt: null }),
+
+        loadDemoData: () => save({ ...buildDemoState(todayKey()) }),
+      };
+
+      function writeCount(date: DateKey, id: ItemId, n: number) {
+        const itemLogs = { ...get().itemLogs };
+        const day = { ...(itemLogs[date] ?? {}) };
+        if (n <= 0) delete day[id];
+        else day[id] = n;
+        if (Object.keys(day).length === 0) delete itemLogs[date];
+        else itemLogs[date] = day;
+        save({ itemLogs });
+      }
+    },
+    {
+      name: 'muhasabah-v1',
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => persistedOf(s),
+      migrate: (persisted, version) => migrate(persisted, version),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<PersistedState>;
+        const base = initialPersisted();
+        return {
+          ...current,
+          ...p,
+          settings: { ...base.settings, ...p.settings },
+          qada: { ...base.qada, ...p.qada },
+          profile: p.profile ?? base.profile,
+        };
+      },
+      onRehydrateStorage: () => () => {
+        useAppStore.setState({ hasHydrated: true });
+      },
+    },
+  ),
+);
+
+function bumpMadeUp(q: QadaState, target: QadaTarget, delta: 1 | -1): QadaState {
+  const qada: QadaState = {
+    ...q,
+    prayerMadeUp: { ...q.prayerMadeUp },
+    itemMadeUp: { ...q.itemMadeUp },
+  };
+  if (isPrayer(target)) qada.prayerMadeUp[target] = Math.max(0, qada.prayerMadeUp[target] + delta);
+  else qada.itemMadeUp[target] = Math.max(0, (qada.itemMadeUp[target] ?? 0) + delta);
+  return qada;
+}
