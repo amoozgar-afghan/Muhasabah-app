@@ -39,8 +39,7 @@ export default function MyListScreen() {
         />
         <Pressable
           accessibilityRole="button"
-          onPress={() => // TODO(T08): route to '/add/zikr' | '/add/deed' once the preset pickers exist.
-            router.push({ pathname: '/add/custom', params: { kind } })}
+          onPress={() => router.push(kind === 'zikr' ? '/add/zikr' : '/add/deed')}
           style={{
             minHeight: 56,
             borderRadius: 18,
