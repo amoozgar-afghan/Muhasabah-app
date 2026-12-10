@@ -11,10 +11,13 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { Segmented } from '@/components/Segmented';
 import { StarWatermark } from '@/components/StarWatermark';
 import { StatusPopover } from '@/components/StatusPopover';
+import { PlanCard } from '@/components/PlanCard';
 import { Body, BodyStrong, CardTitle, Meta } from '@/components/Text';
 import { showToast } from '@/components/Toast';
-import { formatDay, last7 } from '@/domain/dates';
+import { addDays, formatDay, last7 } from '@/domain/dates';
+import { groupExtras } from '@/domain/daily-extra';
 import { isReviewed } from '@/domain/progress';
+import { itemsDueTomorrowForPlan, scheduleSummary } from '@/domain/schedule';
 import { PRAYERS, type DateKey, type DueEntry, type PrayerName, type PrayerStatus } from '@/domain/types';
 import { t } from '@/i18n/t';
 import { useDueItems, useStreak, useToday } from '@/store/selectors';
@@ -70,7 +73,7 @@ export default function MuhasabahScreen() {
           {view === 'obligatory' ? (
             <ObligatoryView date={selected} onEditList={() => router.push('/(tabs)/my-list')} />
           ) : (
-            <Meta>{t('common.comingSoon')}</Meta>
+            <ExtraView date={selected} onOpenList={() => router.push('/(tabs)/my-list')} />
           )}
         </View>
       </ScrollView>
@@ -189,6 +192,86 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
       ) : null}
 
       <Meta style={{ textAlign: 'center', lineHeight: 18 }}>{t('muhasabah.footer')}</Meta>
+    </View>
+  );
+}
+
+const GROUP_TITLE = {
+  night: 'muhasabah.groupNight',
+  quran: 'muhasabah.groupQuran',
+  charity: 'muhasabah.groupCharity',
+  azkar: 'muhasabah.groupAzkar',
+} as const;
+
+function ExtraView({ date, onOpenList }: { date: DateKey; onOpenList(): void }) {
+  const { colors, radius } = useTheme();
+  const tapItem = useAppStore((s) => s.tapItem);
+  const togglePlan = useAppStore((s) => s.togglePlan);
+  const items = useAppStore((s) => s.items);
+  const itemLogs = useAppStore((s) => s.itemLogs);
+  const settings = useAppStore((s) => s.settings);
+  const plans = useAppStore((s) => s.plans);
+
+  const entries = useDueItems(date, { category: 'extra' });
+  const groups = useMemo(() => groupExtras(entries), [entries]);
+  const next = addDays(date, 1);
+  const planItems = useMemo(
+    () => itemsDueTomorrowForPlan(useAppStore.getState(), date),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, itemLogs, settings, date],
+  );
+  const plannedToday = plans[date] ?? [];
+  const plannedNext = plans[next] ?? [];
+
+  return (
+    <View style={{ gap: 16 }}>
+      {groups.length === 0 ? (
+        <Card style={{ padding: 18, gap: 12, alignItems: 'flex-start' }}>
+          <Body color="muted">{t('muhasabah.noExtras')}</Body>
+          <Pressable
+            accessibilityRole="button"
+            onPress={onOpenList}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              paddingHorizontal: 18,
+              borderRadius: radius.pill,
+              backgroundColor: colors.brass,
+              justifyContent: 'center',
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <BodyStrong color="onBrass">{t('muhasabah.openMyList')}</BodyStrong>
+          </Pressable>
+        </Card>
+      ) : (
+        groups.map((g) => (
+          <Card key={g.key} style={{ padding: 18 }}>
+            <CardTitle style={{ marginBottom: 6 }}>{t(GROUP_TITLE[g.key])}</CardTitle>
+            {g.entries.map((e) => {
+              const sub = [scheduleSummary(e.item), e.item.note].filter(Boolean).join(' · ');
+              return (
+                <ItemRow
+                  key={e.item.id}
+                  item={e.item}
+                  status={e.status}
+                  subtitle={sub}
+                  planned={plannedToday.includes(e.item.id)}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    tapItem(date, e.item.id);
+                  }}
+                />
+              );
+            })}
+          </Card>
+        ))
+      )}
+      <PlanCard
+        date={next}
+        items={planItems}
+        planned={plannedNext}
+        onToggle={(id) => togglePlan(next, id)}
+      />
     </View>
   );
 }
