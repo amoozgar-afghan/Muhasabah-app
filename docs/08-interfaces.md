@@ -2,7 +2,7 @@
 
 This file is the **contract between tasks**. If your task creates one of these files, implement exactly these exports and signatures (you may add private helpers). If your task uses one, import it by these names. Don't rename. If a contract is truly wrong, fix it here too and note it in `PROGRESS.md`.
 
-Import alias: `@/` → see T01 note in `PROGRESS.md` (either `src/` or project root). Examples below write `@/domain/...` meaning `src/domain/...`.
+Import alias: `@/` → `src/` (set in T01). Routes live in root `app/`. Examples below write `@/domain/...` meaning `src/domain/...`.
 
 ---
 

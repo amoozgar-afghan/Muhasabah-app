@@ -7,7 +7,7 @@ Node 24.18 · npm 11 · git 2.53 · OpenJDK 17 (JAVA_HOME set in ~/.bashrc) · A
 
 ## Tasks
 ### Thursday 10 Dec
-- [ ] T01 Scaffold the project
+- [x] T01 Scaffold the project
 - [ ] T02 Theme, fonts, base components
 - [ ] T03 Domain logic + store + tests
 - [ ] T04 Navigation shell + floating tab bar
@@ -35,7 +35,11 @@ Node 24.18 · npm 11 · git 2.53 · OpenJDK 17 (JAVA_HOME set in ~/.bashrc) · A
 ## Task notes
 _(T## — what was done, deviations, follow-ups)_
 
+- **T01** — Expo SDK 58 `default@58` template (expo 58.1.2, RN 0.88.2, React 19.3, TS 6.0), reset to blank. **Routes live in root `app/`** (template puts them in `src/app/`; moved so every path in the docs stays valid). **Alias `@/*` → `./src/*`** (template already had it, plus `@/assets/*` → `./assets/*`). TS 6 no longer auto-loads `@types/*`, so `tsconfig.json` has `"types": ["jest"]`: add more there if a later task needs global types. typecheck/test/lint green, `expo-doctor` 20/20, Android bundle exports. Elias: run `npx expo start`, scan in Expo Go, expect a plain "Muhasabah" text screen.
+  - Kept from template, currently unused: `@expo/ui`, `expo-device`, `expo-glass-effect`, `expo-image`, `expo-symbols`, `expo-web-browser`, `react-native-gesture-handler`, `.claude/settings.json` (enables the Expo Claude plugin), `.vscode/`. Removed: template `LICENSE` (Expo's copyright), template `AGENTS.md` (ours kept), reset script. App icon/adaptive icon are still the Expo defaults.
+
 ## Decisions
+- 2026-12-10 (T01): Routes in root `app/`, `@/` = `src/`. `expo-notifications` plugin added without options (local notifications only). App background + splash `#0E2420`.
 - 2026-12-10: Versions pinned to Expo SDK 58 / RN 0.88 / zustand 5 / date-fns 4; exact contracts in `docs/08-interfaces.md`.
 - 2026-12-10: Sheets = Expo Router `formSheet` routes; pickers = `@react-native-community/datetimepicker`; confirms = `Alert`.
 - 2026-12-10: Day boundary is local midnight. Hijri = tabular algorithm + user offset (10 Dec 2026 = 29 Jumada al-Akhirah 1448; the "1 Rajab" in Home.html is sample text).
@@ -55,3 +59,4 @@ _(T## — what was done, deviations, follow-ups)_
 ## Known bugs
 
 ## Dependencies added beyond the plan
+- T01: `eslint` ^9 + `eslint-config-expo` ~58 (dev; auto-installed by `expo lint` on first run, creates `eslint.config.js`).
