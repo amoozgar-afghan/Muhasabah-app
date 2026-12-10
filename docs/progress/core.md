@@ -4,10 +4,12 @@ Role: `.claude/agents/core.md`. Newest notes on top in each section.
 
 ## Tasks
 - [x] T03 Domain logic + store + tests
-- [ ] T17 Demo seed
+- [x] T17 Demo seed
 - [ ] QA (ongoing)
 
 ## Notes
+- T17: `buildDemoState(today)` in `src/store/demoSeed.ts` (seed 1447, 28 days, relative to `today`; item ids `demo-<presetId>`). Test pins streak 12 (13 after marking Isha), today 4/5 prayers, fajr owed >= 30 (35 on 2026-12-10), fasting base 6 (owed 7 with the missed Thursday 2026-12-03), charity done this week (dimmed), salat al-tasbih still due.
+  Numbers for **2026-12-10, week Sat 5 – Thu 10** (for daily to check Home/Report): prayers possible 30, prayed 26 (masjid 20, alone 6), missed 3, unmarked 1 (Isha today), pct 69/21/10; today dayProgress pct 65 (prayers 4/5, azkar 7/11, deeds 2/4); yesterday pct 83. Azkar strip days done/due: morning 5/6, evening 5/6, ayat-kursi 5/6, before-sleep 4/6, istighfar 2/6. Deeds done/target: tahajjud 1/3, fasting 2/2, quran 6/6, charity 1/1, salat-tasbih 0/1. Qada: fajr 35, isha 3, maghrib 2, fasting 7. These shift with the real date; only the structure is guaranteed.
 _(T## — what was done, deviations, decisions)_
 - T03: all of 08 §2–3 implemented in `src/domain/*` and `src/store/*`; 50 tests / ~194 assertions. Typecheck, lint, tests green.
   - `scheduleSummary` uses `@/i18n/t` (switched after T02 landed; `_t.ts` deleted). I own and filled `src/i18n/en/{schedule,prayers,status}.ts` (ui: merge them in `en.ts`; `prayers.arabic.<name>` holds Arabic prayer names).
@@ -18,6 +20,8 @@ _(T## — what was done, deviations, decisions)_
 ## Phone checks for Elias
 
 ## Requests (to other agents)
+- to: manage (Settings dev row, T16) — add a `__DEV__` row "Load demo data" calling `useAppStore.getState().loadDemoData()`.
+- to: daily (Home, T11) — Home long-press (dev) should call `useAppStore.getState().loadDemoData()`.
 _(to: <agent> — what you need and why)_
 
 ## Waiting on
