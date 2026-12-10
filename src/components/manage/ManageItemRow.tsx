@@ -1,0 +1,50 @@
+import { router } from 'expo-router';
+import React from 'react';
+import { Pressable, View } from 'react-native';
+import { scheduleSummary } from '@/domain/schedule';
+import type { Item } from '@/domain/types';
+import { t } from '@/i18n/t';
+import { useAppStore } from '@/store/useAppStore';
+import { useTheme } from '@/theme/ThemeProvider';
+import { Arabic, BodyStrong, Meta } from '../Text';
+import { Pill } from '../Pill';
+import { Toggle } from '../Toggle';
+
+export function ManageItemRow({ item, first }: { item: Item; first: boolean }) {
+  const { colors } = useTheme();
+  const setItemActive = useAppStore((s) => s.setItemActive);
+  const summary = scheduleSummary(item);
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: colors.line,
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${item.title}, ${summary}${item.active ? '' : ', ' + t('myList.paused')}`}
+        onPress={() => router.push(`/item/${item.id}`)}
+        style={{ flex: 1, paddingVertical: 14, gap: 3, minHeight: 44, opacity: item.active ? 1 : 0.6 }}
+      >
+        <BodyStrong style={{ fontSize: 14.5 }}>{item.title}</BodyStrong>
+        {item.arabic ? <Arabic numberOfLines={2}>{item.arabic}</Arabic> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <Pill
+            label={t(item.category === 'obligatory' ? 'myList.obligatory' : 'myList.extra')}
+            variant={item.category === 'obligatory' ? 'obligatory' : 'extra'}
+          />
+          <Meta>{item.active ? summary : `${summary} · ${t('myList.paused')}`}</Meta>
+        </View>
+      </Pressable>
+      <Toggle
+        value={item.active}
+        onChange={(v) => setItemActive(item.id, v)}
+        accessibilityLabel={t('myList.toggleLabel', { title: item.title })}
+      />
+    </View>
+  );
+}

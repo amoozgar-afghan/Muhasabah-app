@@ -1,16 +1,21 @@
-import { View } from 'react-native';
-import { ScreenHeader } from '@/components/ScreenHeader';
-import { Meta } from '@/components/Text';
-import { t } from '@/i18n/t';
-import { useTheme } from '@/theme/ThemeProvider';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ItemForm } from '@/components/ItemForm';
+import { useToday } from '@/store/selectors';
+import { useAppStore } from '@/store/useAppStore';
+import type { ItemKind } from '@/domain/types';
 
-// Placeholder (T04); replaced by its screen task.
 export default function AddCustomScreen() {
-  const { colors } = useTheme();
+  const { kind } = useLocalSearchParams<{ kind?: string }>();
+  const k: ItemKind = kind === 'deed' ? 'deed' : 'zikr';
+  const addItem = useAppStore((s) => s.addItem);
+  const today = useToday();
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScreenHeader title="Custom item" />
-      <Meta style={{ paddingHorizontal: 20, paddingTop: 16 }}>{t('common.comingSoon')}</Meta>
-    </View>
+    <ItemForm
+      kind={k}
+      onSubmit={(v) => {
+        addItem({ ...v, kind: k, startDate: v.startDate || today, active: true });
+        router.dismissAll();
+      }}
+    />
   );
 }
