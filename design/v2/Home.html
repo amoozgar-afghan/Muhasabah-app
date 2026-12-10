@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Marcellus&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E2B66B}a:hover{color:#F2CF94}
+button,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:1400px;position:relative;overflow:hidden;background:#0E2420;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#F3EEE3">
+<svg aria-hidden="true" width="340" height="340" viewBox="0 0 24 24" style="position:absolute;right:-120px;top:-110px;opacity:.07;pointer-events:none" fill="none" stroke="#E2B66B" stroke-width=".15"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon><g transform="translate(12 12) scale(.72) translate(-12 -12)"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon></g><g transform="translate(12 12) scale(.44) translate(-12 -12)"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon></g><circle cx="12" cy="12" r="2.2"></circle></svg>
+<div style="position:relative;padding:54px 20px 120px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:flex-start;gap:12px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12px;color:#A8BDB4;font-weight:600;letter-spacing:.02em">Thu 10 Dec · 1 Rajab 1448</div>
+      <h1 style="margin:6px 0 0;font-family:Marcellus,serif;font-weight:400;font-size:27px;line-height:1.15">Assalamu alaikum,<br>Elias</h1>
+    </div>
+    <a href="Settings.dc.html" aria-label="Settings" style="width:44px;height:44px;border-radius:14px;border:1px solid rgba(243,234,214,.12);color:#F3EEE3;display:flex;align-items:center;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></a>
+  </div>
+
+  <!-- streak arch -->
+  <div style="position:relative;background:#15302B;border:1.5px solid rgba(226,182,107,.55);border-radius:170px 170px 24px 24px / 120px 120px 24px 24px;padding:34px 22px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px">
+    <div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center">
+      <svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" style="position:absolute;inset:0"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="#E2B66B"></polygon></svg>
+      <span style="position:relative;font-family:Marcellus,serif;font-size:36px;color:#2B1E08">12</span>
+    </div>
+    <div style="font-family:Marcellus,serif;font-size:21px;margin-top:4px">nights of Muhasabah</div>
+    <div style="font-size:13px;color:#A8BDB4;max-width:260px;line-height:1.45">Your streak grows each night you review your day honestly.</div>
+    <div style="display:flex;gap:8px;margin:8px 0 4px" aria-label="Last 7 nights">
+      <sc-for list="{{nights}}" as="n" hint-placeholder-count="7">
+        <span style="display:flex;flex-direction:column;align-items:center;gap:4px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="{{n.fill}}" stroke="#E2B66B" stroke-width="1.4"></polygon></svg><span style="font-size:10px;color:#A8BDB4;font-weight:700">{{n.d}}</span></span>
+      </sc-for>
+    </div>
+    <a href="Muhasabah.dc.html" style="align-self:stretch;margin-top:6px;min-height:50px;border-radius:16px;background:#E2B66B;color:#2B1E08;text-decoration:none;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px">Begin tonight's Muhasabah</a>
+  </div>
+
+  <!-- today -->
+  <div style="display:flex;gap:12px">
+    <div style="flex:none;width:136px;background:#15302B;border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="position:relative;width:100px;height:100px">
+        <svg width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="72 percent of today done"><circle cx="50" cy="50" r="41" fill="none" stroke="#0E2420" stroke-width="9"></circle><circle cx="50" cy="50" r="41" fill="none" stroke="#E2B66B" stroke-width="9" stroke-linecap="round" stroke-dasharray="186 258" transform="rotate(-90 50 50)"></circle></svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:24px;font-weight:800">72%</span><span style="font-size:10px;color:#A8BDB4;font-weight:600">today</span></div>
+      </div>
+      <span style="font-size:12px;color:#A8BDB4;font-weight:600">13 of 18 done</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{today}}" as="t" hint-placeholder-count="3">
+        <div style="flex:1;background:#15302B;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:700">{{t.name}}</span><span style="color:#A8BDB4;font-weight:700">{{t.score}}</span></div>
+          <div style="height:6px;border-radius:999px;background:#0E2420"><div style="height:100%;width:{{t.pct}};border-radius:999px;background:#E2B66B"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- week prayers -->
+  <div style="background:#15302B;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="#E2B66B"></polygon></svg><span style="font-family:Marcellus,serif;font-size:18px">This week's prayers</span></div>
+      <a href="Report.dc.html" style="font-size:13px;font-weight:700;text-decoration:none">Report</a>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:38px;font-weight:800;line-height:1">28</span><span style="font-size:15px;color:#A8BDB4;font-weight:600">of 35 prayed</span></div>
+    <div style="display:flex;height:10px;border-radius:999px;overflow:hidden;gap:3px"><div style="flex:19;background:#3FCB8E"></div><div style="flex:9;background:#5BA8F0"></div><div style="flex:7;background:#EE6A5F"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:12px;background:{{d.bg}}">
+          <sc-for list="{{d.dots}}" as="c" hint-placeholder-count="5"><span style="width:12px;height:12px;border-radius:50%;background:{{c}}"></span></sc-for>
+          <span style="font-size:10px;color:#A8BDB4;margin-top:2px;font-weight:700">{{d.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;gap:14px;font-size:12px;color:#D8E2DC">
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#3FCB8E"></span>Masjid 19</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#5BA8F0"></span>Alone 9</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;background:#EE6A5F"></span>Missed 7</span>
+    </div>
+  </div>
+
+  <!-- plan vs done -->
+  <div style="background:#15302B;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="#E2B66B"></polygon></svg><span style="font-family:Marcellus,serif;font-size:18px">Plan vs done</span></div>
+      <span style="font-size:12px;color:#A8BDB4;font-weight:700">3 of 4</span>
+    </div>
+    <sc-for list="{{plan}}" as="p" hint-placeholder-count="4">
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(243,234,214,.07)">
+        <span style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:{{p.box}};border:1.5px solid {{p.border}}"><sc-if value="{{p.done}}" hint-placeholder-val="{{true}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2B1E08" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if></span>
+        <span style="flex:1;font-size:14px;font-weight:600">{{p.name}}</span>
+        <span style="font-size:12px;color:#A8BDB4">{{p.note}}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+<nav aria-label="Main" style="position:absolute;left:14px;right:14px;bottom:18px;height:70px;border-radius:26px;background:#1A3832;border:1px solid rgba(243,234,214,.10);box-shadow:0 18px 40px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 4px">
+  <a href="Main.dc.html" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#E2B66B;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-5h-6v5H4z"></path></svg>Home<span style="width:4px;height:4px;border-radius:50%;background:#E2B66B"></span></a>
+  <a href="Report.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Report<span style="width:4px;height:4px"></span></a>
+  <a href="Muhasabah.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;color:#F3EEE3;text-decoration:none;margin-top:-30px"><span style="position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center;color:#2B1E08"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" style="position:absolute;inset:0"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="#E2B66B" stroke="#0E2420" stroke-width="1"></polygon></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"></path></svg></span>Muhasabah</a>
+  <a href="Qada.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>Qada<span style="width:4px;height:4px"></span></a>
+  <a href="MyList.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>My List<span style="width:4px;height:4px"></span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = '#3FCB8E', B = '#5BA8F0', R = '#EE6A5F', E = '#2A4A43';
+    const rows = [['F', [G, G, G, G, G]], ['S', [B, G, G, B, G]], ['S', [R, B, G, G, B]], ['M', [G, G, R, G, B]], ['T', [R, B, B, G, G]], ['W', [G, R, B, G, R]], ['T', [R, G, B, G, E]]];
+    const days = rows.map(([label, dots], i) => ({ label, dots, bg: i === 6 ? 'rgba(226,182,107,.12)' : 'transparent' }));
+    const nights = ['F', 'S', 'S', 'M', 'T', 'W', 'T'].map((d, i) => ({ d, fill: i < 6 ? '#E2B66B' : 'transparent' }));
+    const today = [['Prayers', 4, 5], ['Azkar', 5, 7], ['Good deeds', 4, 6]].map(([name, a, b]) => ({ name, score: a + ' / ' + b, pct: Math.round((a / b) * 100) + '%' }));
+    const plan = [['Tahajjud', '2 rakah', 1], ['Quran, 2 pages', 'Al-Kahf', 1], ['Charity', 'Weekly', 1], ['Arabic lesson', '20 min', 0]]
+      .map(([name, note, d]) => ({ name, note, done: !!d, box: d ? '#E2B66B' : 'transparent', border: d ? '#E2B66B' : '#5F7F76' }));
+    return { days, nights, today, plan };
+  }
+}
+</script>
+</body>
+</html>

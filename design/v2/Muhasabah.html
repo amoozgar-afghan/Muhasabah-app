@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Muhasabah, obligatory</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Marcellus&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E2B66B}a:hover{color:#F2CF94}
+button,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:1180px;position:relative;overflow:hidden;background:#0E2420;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#F3EEE3">
+<svg aria-hidden="true" width="340" height="340" viewBox="0 0 24 24" style="position:absolute;right:-120px;top:-110px;opacity:.07;pointer-events:none" fill="none" stroke="#E2B66B" stroke-width=".15"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon><g transform="translate(12 12) scale(.72) translate(-12 -12)"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon></g><g transform="translate(12 12) scale(.44) translate(-12 -12)"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon></g><circle cx="12" cy="12" r="2.2"></circle></svg>
+<div style="position:relative;padding:54px 20px 120px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between">
+    <div>
+      <div style="font-size:12px;color:#A8BDB4;font-weight:600">Thursday, 10 December</div>
+      <h1 style="margin:4px 0 0;font-family:Marcellus,serif;font-weight:400;font-size:30px">Muhasabah</h1>
+    </div>
+    <div role="status" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#3FCB8E;background:rgba(63,203,142,.12);padding:6px 10px;border-radius:999px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>{{savedText}}</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px" aria-label="Day">
+    <sc-for list="{{dates}}" as="d" hint-placeholder-count="7">
+      <button aria-pressed="{{d.pressed}}" style="height:74px;border-radius:24px 24px 12px 12px;border:1px solid {{d.border}};background:{{d.bg}};color:{{d.fg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0">
+        <span style="font-size:10.5px;font-weight:700;opacity:.85">{{d.dow}}</span>
+        <span style="font-size:18px;font-weight:800">{{d.num}}</span>
+        <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="{{d.dot}}"></polygon></svg>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid rgba(243,234,214,.1)">
+    <button style="height:44px;border:0;background:transparent;color:#E2B66B;font-weight:800;font-size:15px;border-bottom:2.5px solid #E2B66B;margin-bottom:-1px">Obligatory</button>
+    <a href="MuhasabahExtra.dc.html" style="height:44px;color:#A8BDB4;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none">Extra</a>
+  </div>
+
+  <div style="background:#15302B;border-radius:24px;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px">
+      <span style="font-family:Marcellus,serif;font-size:19px">Five prayers</span>
+      <span style="font-size:12px;color:#A8BDB4;font-weight:700">{{markedText}}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">
+      <sc-for list="{{prayers}}" as="p" hint-placeholder-count="5">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px">
+          <button aria-label="{{p.aria}}" onClick="{{p.open}}" style="position:relative;width:56px;height:56px;border:0;padding:0;background:transparent;color:#0E2420;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <sc-if value="{{p.isNone}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" style="position:absolute;inset:0"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="{{p.starFill}}" stroke="#E2B66B" stroke-width=".8" stroke-dasharray="1.4 1"></polygon></svg></sc-if>
+            <sc-if value="{{p.isSet}}" hint-placeholder-val="{{false}}"><span style="position:absolute;inset:3px;border-radius:50%;background:{{p.bg}};box-shadow:{{p.ring}}"></span></sc-if>
+            <sc-if value="{{p.isM}}" hint-placeholder-val="{{false}}"><svg style="position:relative" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-8a7 7 0 0 1 14 0v8M3 21h18M12 3v3M10 21v-3a2 2 0 0 1 4 0v3"></path></svg></sc-if>
+            <sc-if value="{{p.isA}}" hint-placeholder-val="{{false}}"><svg style="position:relative" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></sc-if>
+            <sc-if value="{{p.isX}}" hint-placeholder-val="{{false}}"><svg style="position:relative" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></sc-if>
+          </button>
+          <span style="font-size:12.5px;font-weight:700">{{p.name}}</span>
+          <span style="font-size:11px;color:{{p.labelColor}};font-weight:700;margin-top:-5px">{{p.status}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{hasOpen}}" hint-placeholder-val="{{true}}">
+      <div style="margin-top:14px;position:relative;background:#F3EEE3;border-radius:18px;padding:8px;display:flex;gap:8px;box-shadow:0 14px 30px rgba(0,0,0,.4)">
+        <span style="position:absolute;top:-7px;left:{{caretLeft}};width:14px;height:14px;background:#F3EEE3;transform:rotate(45deg)"></span>
+        <sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+          <button onClick="{{o.pick}}" style="position:relative;flex:1;min-height:54px;border:0;border-radius:13px;background:{{o.color}};color:#0E2420;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer"><span>{{o.label}}</span><span style="font-size:10px;font-weight:700;opacity:.8">{{o.sub}}</span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="background:#15302B;border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+      <span style="font-family:Marcellus,serif;font-size:19px">Daily azkar</span>
+      <a href="MyList.dc.html" style="font-size:13px;font-weight:700;text-decoration:none">Edit</a>
+    </div>
+    <sc-for list="{{azkar}}" as="z" hint-placeholder-count="5">
+      <button onClick="{{z.tap}}" aria-label="{{z.aria}}" style="display:flex;align-items:center;gap:12px;padding:12px 0;background:transparent;border:0;border-top:1px solid rgba(243,234,214,.07);color:#F3EEE3;text-align:left;cursor:pointer;min-height:62px">
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+          <span style="font-size:14px;font-weight:700">{{z.name}}</span>
+          <span style="font-family:Amiri,serif;font-size:16px;color:#E9CF9C" lang="ar" dir="rtl">{{z.ar}}</span>
+        </span>
+        <sc-if value="{{z.multi}}" hint-placeholder-val="{{false}}">
+          <span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+            <span style="display:flex;gap:4px"><sc-for list="{{z.dots}}" as="c" hint-placeholder-count="5"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="{{c}}"></polygon></svg></sc-for></span>
+            <span style="font-size:10.5px;color:#A8BDB4;font-weight:700">{{z.countText}}</span>
+          </span>
+        </sc-if>
+        <sc-if value="{{z.single}}" hint-placeholder-val="{{true}}">
+          <span style="width:28px;height:28px;border-radius:50%;background:{{z.box}};border:1.5px solid {{z.boxBorder}};display:flex;align-items:center;justify-content:center"><sc-if value="{{z.done}}" hint-placeholder-val="{{true}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2B1E08" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if></span>
+        </sc-if>
+      </button>
+    </sc-for>
+  </div>
+  <div style="font-size:12px;color:#A8BDB4;text-align:center;line-height:1.5">Every tap saves on its own. You can come back to any of the last 7 days.</div>
+</div>
+<nav aria-label="Main" style="position:absolute;left:14px;right:14px;bottom:18px;height:70px;border-radius:26px;background:#1A3832;border:1px solid rgba(243,234,214,.10);box-shadow:0 18px 40px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 4px">
+  <a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-5h-6v5H4z"></path></svg>Home<span style="width:4px;height:4px"></span></a>
+  <a href="Report.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Report<span style="width:4px;height:4px"></span></a>
+  <a href="Muhasabah.dc.html" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;color:#E2B66B;text-decoration:none;margin-top:-30px"><span style="position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center;color:#2B1E08"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" style="position:absolute;inset:0"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="#E2B66B" stroke="#0E2420" stroke-width="1"></polygon></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"></path></svg></span>Muhasabah</a>
+  <a href="Qada.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>Qada<span style="width:4px;height:4px"></span></a>
+  <a href="MyList.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#9DB5AC;text-decoration:none;min-height:48px;justify-content:center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>My List<span style="width:4px;height:4px"></span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { status: ['M', 'A', 'M', 'M', null], open: 4, az: [1, 0, 4, 4, 0], saved: 'Saved 9:42 PM' };
+  }
+  renderVals() {
+    const C = { M: '#3FCB8E', A: '#5BA8F0', X: '#EE6A5F' };
+    const L = { M: 'Masjid', A: 'Alone', X: 'Missed' };
+    const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    const st = this.state.status, open = this.state.open;
+    const save = (patch) => this.setState({ ...patch, saved: 'Saved just now' });
+    const prayers = names.map((name, i) => {
+      const s = st[i];
+      return {
+        name, isM: s === 'M', isA: s === 'A', isX: s === 'X', isNone: !s, isSet: !!s,
+        bg: s ? C[s] : 'transparent', starFill: open === i ? 'rgba(226,182,107,.25)' : 'transparent',
+        ring: open === i ? '0 0 0 4px rgba(226,182,107,.5)' : 'none',
+        status: s ? L[s] : 'Tap', labelColor: s ? C[s] : '#A8BDB4',
+        aria: name + ': ' + (s ? L[s] : 'not marked'),
+        open: () => this.setState({ open: open === i ? null : i })
+      };
+    });
+    const options = ['M', 'A', 'X'].map((k) => ({
+      label: L[k], color: C[k], sub: k === 'M' ? 'with jamaah' : k === 'A' ? 'on my own' : 'not prayed',
+      pick: () => { const n = st.slice(); n[open] = k; save({ status: n, open: null }); }
+    }));
+    const azDefs = [
+      { name: 'Morning azkar', ar: 'أَذْكَارُ الصَّبَاح', n: 1 },
+      { name: 'Evening azkar', ar: 'أَذْكَارُ الْمَسَاء', n: 1 },
+      { name: 'Ayat al-Kursi after salah', ar: 'آيَةُ الْكُرْسِيّ', n: 5 },
+      { name: 'Tasbih after salah', ar: 'سُبْحَانَ اللّٰه · الْحَمْدُ لِلّٰه · اللّٰهُ أَكْبَر', n: 5 },
+      { name: 'Before sleep', ar: 'بِاسْمِكَ اللّٰهُمَّ أَمُوتُ وَأَحْيَا', n: 1 }
+    ];
+    const azkar = azDefs.map((z, i) => {
+      const c = this.state.az[i];
+      return {
+        ...z, multi: z.n > 1, single: z.n === 1, done: c >= z.n,
+        box: c >= z.n ? '#E2B66B' : 'transparent', boxBorder: c >= z.n ? '#E2B66B' : '#5F7F76',
+        dots: Array.from({ length: z.n }, (_, k) => (k < c ? '#E2B66B' : '#2F514A')),
+        countText: c + ' of ' + z.n + ' today', aria: z.name + ', ' + c + ' of ' + z.n,
+        tap: () => { const a = this.state.az.slice(); a[i] = a[i] >= z.n ? 0 : a[i] + 1; save({ az: a }); }
+      };
+    });
+    const dows = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
+    const done = [true, true, false, true, true, true, false];
+    const dates = dows.map((dow, i) => {
+      const today = i === 6;
+      return { dow, num: String(4 + i), pressed: today ? 'true' : 'false',
+        bg: today ? '#E2B66B' : '#15302B', fg: today ? '#2B1E08' : '#F3EEE3',
+        border: today ? '#E2B66B' : 'rgba(243,234,214,.07)', dot: done[i] ? '#3FCB8E' : 'transparent' };
+    });
+    const colW = (390 - 40 - 36) / 5;
+    const caretLeft = open == null ? '0px' : Math.round(colW * (open + 0.5) - 7) + 'px';
+    return { prayers, options, hasOpen: open != null, caretLeft, markedText: st.filter(Boolean).length + ' of 5 marked', azkar, dates, savedText: this.state.saved };
+  }
+}
+</script>
+</body>
+</html>

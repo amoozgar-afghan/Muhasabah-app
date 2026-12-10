@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First launch, pick presets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Marcellus&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E2B66B}a:hover{color:#F2CF94}
+button,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:1000px;position:relative;overflow:hidden;background:#0E2420;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#F3EEE3">
+<svg aria-hidden="true" width="340" height="340" viewBox="0 0 24 24" style="position:absolute;right:-120px;top:-110px;opacity:.07;pointer-events:none" fill="none" stroke="#E2B66B" stroke-width=".15"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon><g transform="translate(12 12) scale(.72) translate(-12 -12)"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon></g><g transform="translate(12 12) scale(.44) translate(-12 -12)"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87"></polygon></g><circle cx="12" cy="12" r="2.2"></circle></svg>
+<div style="position:relative;height:100%;box-sizing:border-box;padding:54px 20px 28px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;gap:6px" aria-label="Step 2 of 3"><span style="width:24px;height:5px;border-radius:999px;background:#E2B66B"></span><span style="width:24px;height:5px;border-radius:999px;background:#E2B66B"></span><span style="width:24px;height:5px;border-radius:999px;background:#2F514A"></span></div>
+    <a href="Main.dc.html" style="font-size:14px;font-weight:700;text-decoration:none;color:#A8BDB4">Skip</a>
+  </div>
+  <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">
+    <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="none" stroke="#E2B66B" stroke-width="1.1"></polygon><circle cx="12" cy="12" r="3" fill="#E2B66B"></circle></svg>
+    <div style="font-family:Amiri,serif;font-size:20px;color:#E9CF9C" lang="ar">حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا</div>
+    <h1 style="margin:0;font-family:Marcellus,serif;font-weight:400;font-size:27px;line-height:1.2">What will you hold yourself to?</h1>
+    <p style="margin:0;font-size:14px;color:#A8BDB4;line-height:1.45;max-width:300px">Pick a few to start. Add your own or change them any time in My List.</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:12px;border:1px solid rgba(243,234,214,.12);border-radius:18px;padding:14px 16px">
+    <div style="display:flex;gap:4px"><span style="width:11px;height:11px;border-radius:50%;background:#3FCB8E"></span><span style="width:11px;height:11px;border-radius:50%;background:#3FCB8E"></span><span style="width:11px;height:11px;border-radius:50%;background:#5BA8F0"></span><span style="width:11px;height:11px;border-radius:50%;background:#3FCB8E"></span><span style="width:11px;height:11px;border-radius:50%;background:#3FCB8E"></span></div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:800">Five daily prayers</div><div style="font-size:12px;color:#A8BDB4">Always tracked</div></div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8BDB4" stroke-width="2" stroke-linecap="round" role="img" aria-label="Locked"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+    <sc-for list="{{presets}}" as="p" hint-placeholder-count="8">
+      <button onClick="{{p.toggle}}" aria-pressed="{{p.pressed}}" style="position:relative;text-align:left;min-height:78px;padding:12px;border-radius:26px 26px 14px 14px;border:1.5px solid {{p.border}};background:{{p.bg}};color:#F3EEE3;cursor:pointer">
+        <div style="font-size:14px;font-weight:800;padding-right:22px">{{p.name}}</div>
+        <div style="font-size:11px;color:#A8BDB4;margin-top:3px;line-height:1.35">{{p.sub}}</div>
+        <sc-if value="{{p.on}}" hint-placeholder-val="{{true}}"><svg style="position:absolute;top:10px;right:10px" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,0.5 15.37,3.87 20.13,3.87 20.13,8.63 23.5,12 20.13,15.37 20.13,20.13 15.37,20.13 12,23.5 8.63,20.13 3.87,20.13 3.87,15.37 0.5,12 3.87,8.63 3.87,3.87 8.63,3.87" fill="#E2B66B"></polygon><path d="M8 12.3l2.6 2.6L16 9.5" fill="none" stroke="#2B1E08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:12px;background:#15302B;border-radius:18px;padding:12px 16px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2B66B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"></path></svg>
+    <div style="flex:1"><div style="font-size:14px;font-weight:800">Nightly Muhasabah reminder</div><div style="font-size:12px;color:#A8BDB4">Review today, plan tomorrow</div></div>
+    <button style="min-height:40px;padding:0 14px;border-radius:12px;border:0;background:#0E2420;color:#E2B66B;font-weight:800;font-size:14px">9:30 PM</button>
+  </div>
+
+  <a href="Main.dc.html" style="margin-top:auto;height:54px;border-radius:18px;background:#E2B66B;color:#2B1E08;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none">{{cta}}</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { on: [true, true, true, false, true, false, false, false] };
+  }
+  renderVals() {
+    const defs = [['Morning & evening azkar', 'Obligatory, daily'], ['Ayat al-Kursi', 'After each prayer'], ['Tahajjud', 'Every night or nights you pick'], ['Fasting', 'Mon & Thu, 3 a month, or your days'],
+      ['Quran recitation', 'A few pages daily'], ['Surah Al-Kahf', 'Every Friday'], ['Charity', 'Weekly'], ['Salat al-Tasbih', 'Weekly or monthly']];
+    const on = this.state.on;
+    const presets = defs.map(([name, sub], i) => ({
+      name, sub, on: on[i], pressed: on[i] ? 'true' : 'false',
+      border: on[i] ? '#E2B66B' : 'rgba(243,234,214,.10)', bg: on[i] ? 'rgba(226,182,107,.10)' : '#15302B',
+      toggle: () => { const n = on.slice(); n[i] = !n[i]; this.setState({ on: n }); }
+    }));
+    return { presets, cta: 'Continue with ' + on.filter(Boolean).length + ' picks' };
+  }
+}
+</script>
+</body>
+</html>
