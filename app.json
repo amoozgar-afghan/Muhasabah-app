@@ -47,6 +47,12 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0E2420"
+    "backgroundColor": "#0E2420",
+    "extra": {
+      "eas": {
+        "projectId": "ae78db27-b984-4b75-97b5-38664deb710c"
+      }
+    },
+    "owner": "tecanomy"
   }
 }
