@@ -1,5 +1,6 @@
 import React from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { confirmAction } from '@/platform/confirm';
 import { qadaSubline } from '@/domain/manage-qada';
 import type { QadaRow as Row } from '@/domain/qada';
 import { t } from '@/i18n/t';
@@ -23,10 +24,12 @@ export function QadaRow({
   const { colors } = useTheme();
   const done = row.owed === 0;
   const confirmUndo = () =>
-    Alert.alert(t('qada.undoTitle'), t('qada.undoBody', { title: row.title }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('qada.undo'), style: 'destructive', onPress: onUndo },
-    ]);
+    confirmAction({
+      title: t('qada.undoTitle'),
+      body: t('qada.undoBody', { title: row.title }),
+      confirmText: t('qada.undo'),
+      onConfirm: onUndo,
+    });
 
   const sub = variant === 'item' ? qadaSubline(row) : null;
   const subText =

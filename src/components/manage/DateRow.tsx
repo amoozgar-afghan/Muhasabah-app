@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { formatShort, fromKey, toKey } from '@/domain/dates';
 import type { DateKey } from '@/domain/types';
+import { WebPickerInput } from '@/platform/WebPickerInput';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Body, BodyStrong, Meta } from '../Text';
 
@@ -30,6 +31,7 @@ export function DateRow({
   const date = fromKey(value ?? minimum ?? toKey(new Date()));
 
   const open = () => {
+    if (Platform.OS === 'web') return; // the inline browser input handles it
     if (Platform.OS === 'android') {
       DateTimePickerAndroid.open({
         value: date,
@@ -65,7 +67,11 @@ export function DateRow({
           }}
         >
           <Meta>{label}</Meta>
-          <BodyStrong>{value ? formatShort(value) : emptyLabel}</BodyStrong>
+          {Platform.OS === 'web' ? (
+            <WebPickerInput mode="date" label={label} value={value ?? ''} min={minimum} onChange={onChange} />
+          ) : (
+            <BodyStrong>{value ? formatShort(value) : emptyLabel}</BodyStrong>
+          )}
         </Pressable>
         {onClear && value ? (
           <Pressable accessibilityRole="button" onPress={onClear} style={{ minHeight: 44, justifyContent: 'center' }}>

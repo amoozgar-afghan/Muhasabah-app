@@ -22,6 +22,9 @@ export function GuideOffer() {
           accessibilityViewIsModal
           accessibilityLabel={t('guide.dialog')}
           style={{
+            width: '100%',
+            maxWidth: 480,
+            alignSelf: 'center',
             backgroundColor: colors.card,
             borderTopStartRadius: 28,
             borderTopEndRadius: 28,

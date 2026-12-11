@@ -9,6 +9,9 @@ export const CHANNEL_ID = 'muhasabah';
 const TARGET = '/(tabs)/muhasabah';
 const NUDGE_HOUR = 23;
 
+/** Scheduled local notifications exist only in the phone app. */
+export const REMINDERS_SUPPORTED = Platform.OS !== 'web';
+
 async function ensureChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
@@ -19,6 +22,7 @@ async function ensureChannel(): Promise<void> {
 }
 
 export async function ensurePermission(): Promise<boolean> {
+  if (!REMINDERS_SUPPORTED) return false;
   try {
     await ensureChannel(); // Android 13+ only prompts once a channel exists
     const current = await Notifications.getPermissionsAsync();
@@ -32,6 +36,7 @@ export async function ensurePermission(): Promise<boolean> {
 }
 
 export async function syncReminders(s: Settings): Promise<void> {
+  if (!REMINDERS_SUPPORTED) return;
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (!s.reminderEnabled) return;
@@ -99,7 +104,7 @@ export function useNotificationDeepLink(): void {
   const navReady = !!useRootNavigationState()?.key;
 
   useEffect(() => {
-    if (!navReady) return;
+    if (!navReady || !REMINDERS_SUPPORTED) return;
     const open = (r: Notifications.NotificationResponse | null) => {
       if (!r || r.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
       router.push(TARGET);

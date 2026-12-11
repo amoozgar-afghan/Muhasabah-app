@@ -13,6 +13,7 @@ import { useToday } from '@/store/selectors';
 import { useAppStore } from '@/store/useAppStore';
 import { useReportRange } from '@/store/reportRange';
 import { useTheme } from '@/theme/ThemeProvider';
+import { WebPickerInput } from '@/platform/WebPickerInput';
 
 const PRESETS: RangePreset[] = ['thisWeek', 'lastWeek', 'last30', 'thisMonth'];
 
@@ -59,7 +60,15 @@ export default function ReportRangeSheet() {
       }}
     >
       <Tag>{label}</Tag>
-      {Platform.OS === 'android' ? (
+      {Platform.OS === 'web' ? (
+        <WebPickerInput
+          mode="date"
+          label={label}
+          value={value}
+          max={today}
+          onChange={(k) => (which === 'from' ? setFrom(k) : setTo(k))}
+        />
+      ) : Platform.OS === 'android' ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${label}, ${formatShort(value)}`}

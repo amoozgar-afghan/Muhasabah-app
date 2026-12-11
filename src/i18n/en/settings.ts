@@ -21,6 +21,7 @@ export default {
     300000: '5 minutes',
   },
   lockFailed: 'Could not turn on the lock.',
+  mobileOnly: 'Available in the phone app',
   qada: 'MAKE UP WHEN MISSED (QADA)',
   qadaPrayers: 'Obligatory prayers',
   always: 'Always',

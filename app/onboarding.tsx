@@ -7,7 +7,7 @@ import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { StarWatermark } from '@/components/StarWatermark';
 import { Arabic, Body, BodyStrong, Meta, Title } from '@/components/Text';
 import { ONBOARDING_PICKS } from '@/domain/presets';
-import { ensurePermission, syncReminders } from '@/features/reminders/reminderService';
+import { ensurePermission, REMINDERS_SUPPORTED, syncReminders } from '@/features/reminders/reminderService';
 import { t } from '@/i18n/t';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -180,6 +180,7 @@ export default function OnboardingScreen() {
           />
         </View>
 
+        {REMINDERS_SUPPORTED ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 18, padding: 12, paddingHorizontal: 16 }}>
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.brass} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <Path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" />
@@ -197,6 +198,7 @@ export default function OnboardingScreen() {
             <BodyStrong color="brass">{timeText}</BodyStrong>
           </Pressable>
         </View>
+        ) : null}
       </ScrollView>
 
       <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 16 }}>

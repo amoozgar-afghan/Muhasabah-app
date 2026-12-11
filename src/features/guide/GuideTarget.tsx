@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, type HostInstance, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type HostInstance, type StyleProp, type ViewStyle } from 'react-native';
 
 export interface Rect {
   x: number;
@@ -35,12 +35,23 @@ export function GuideTarget({
   );
 }
 
-function measureOne(id: string): Promise<Rect | null> {
+/** Window rect of a view. On web the host is a DOM node, and its own box is more reliable than measureInWindow. */
+export function measureInWindow(v: HostInstance): Promise<Rect> {
+  if (Platform.OS === 'web') {
+    const el = v as unknown as { getBoundingClientRect?: () => { left: number; top: number; width: number; height: number } };
+    if (el.getBoundingClientRect) {
+      const r = el.getBoundingClientRect();
+      return Promise.resolve({ x: r.left, y: r.top, w: r.width, h: r.height });
+    }
+  }
+  return new Promise((resolve) => v.measureInWindow((x, y, w, h) => resolve({ x: x || 0, y: y || 0, w, h })));
+}
+
+async function measureOne(id: string): Promise<Rect | null> {
   const v = registry.get(id);
-  if (!v) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    v.measureInWindow((x, y, w, h) => resolve(w > 0 && h > 0 ? { x, y, w, h } : null));
-  });
+  if (!v) return null;
+  const r = await measureInWindow(v);
+  return r.w > 0 && r.h > 0 ? r : null;
 }
 
 /** Window rect covering every target in `ids` (null when any is missing or not laid out). */

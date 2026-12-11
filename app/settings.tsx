@@ -2,7 +2,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
 import { ChevronLeft } from '@/components/icons';
@@ -22,8 +22,10 @@ import {
 } from '@/domain/manage-settings';
 import type { Settings } from '@/domain/types';
 import { GuideTarget } from '@/features/guide/GuideTarget';
-import { enableLock } from '@/features/lock/lockService';
-import { ensurePermission, scheduleTestReminder, syncReminders } from '@/features/reminders/reminderService';
+import { enableLock, LOCK_SUPPORTED } from '@/features/lock/lockService';
+import { ensurePermission, REMINDERS_SUPPORTED, scheduleTestReminder, syncReminders } from '@/features/reminders/reminderService';
+import { confirmAction, notify } from '@/platform/confirm';
+import { saveExport } from '@/platform/saveExport';
 import { t } from '@/i18n/t';
 import { useItems, useSettings, useToday } from '@/store/selectors';
 import { DEFAULT_SETTINGS, useAppStore } from '@/store/useAppStore';
@@ -61,7 +63,7 @@ export default function SettingsScreen() {
     if (v) {
       const ok = await ensurePermission();
       if (!ok) {
-        Alert.alert(t('settings.nightly'), t('settings.permissionDenied'));
+        notify(t('settings.nightly'), t('settings.permissionDenied'));
         return;
       }
     }
@@ -75,7 +77,7 @@ export default function SettingsScreen() {
     }
     const r = await enableLock();
     if (r.ok) updateSettings({ appLock: true });
-    else if (r.reason !== 'cancelled') Alert.alert(t('settings.appLock'), r.message ?? t('settings.lockFailed'));
+    else if (r.reason !== 'cancelled') notify(t('settings.appLock'), r.message ?? t('settings.lockFailed'));
   };
 
   const timeDate = new Date(2000, 0, 1, s.reminderTime.hour, s.reminderTime.minute);
@@ -143,30 +145,26 @@ export default function SettingsScreen() {
   const active = picker ? pickers[picker] : null;
 
   const exportData = () => {
-    void Share.share({ title: t('settings.exportTitle'), message: useAppStore.getState().exportData() });
+    void saveExport(t('settings.exportTitle'), useAppStore.getState().exportData()).catch(() => undefined);
   };
 
   const reset = () =>
-    Alert.alert(t('settings.resetTitle'), t('settings.resetBody'), [
-      { text: t('settings.cancel'), style: 'cancel' },
-      {
-        text: t('settings.reset'),
-        style: 'destructive',
-        onPress: () =>
-          Alert.alert(t('settings.resetConfirmTitle'), t('settings.resetConfirmBody'), [
-            { text: t('settings.cancel'), style: 'cancel' },
-            {
-              text: t('settings.resetDo'),
-              style: 'destructive',
-              onPress: async () => {
-                useAppStore.getState().resetAll();
-                await syncReminders(DEFAULT_SETTINGS);
-                router.replace('/welcome');
-              },
-            },
-          ]),
-      },
-    ]);
+    confirmAction({
+      title: t('settings.resetTitle'),
+      body: t('settings.resetBody'),
+      confirmText: t('settings.reset'),
+      onConfirm: () =>
+        confirmAction({
+          title: t('settings.resetConfirmTitle'),
+          body: t('settings.resetConfirmBody'),
+          confirmText: t('settings.resetDo'),
+          onConfirm: async () => {
+            useAppStore.getState().resetAll();
+            await syncReminders(DEFAULT_SETTINGS);
+            router.replace('/welcome');
+          },
+        }),
+    });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -194,9 +192,15 @@ export default function SettingsScreen() {
           <SettingsRow
             first
             title={t('settings.nightly')}
-            sub={t('settings.nightlySub')}
-            toggle={{ value: s.reminderEnabled, onChange: (v) => void toggleReminder(v) }}
+            sub={REMINDERS_SUPPORTED ? t('settings.nightlySub') : t('settings.mobileOnly')}
+            toggle={{
+              value: REMINDERS_SUPPORTED && s.reminderEnabled,
+              onChange: (v) => void toggleReminder(v),
+              disabled: !REMINDERS_SUPPORTED,
+            }}
           />
+          {REMINDERS_SUPPORTED ? (
+          <>
           <SettingsRow
             title={t('settings.reminderTime')}
             value={formatTime(s.reminderTime.hour, s.reminderTime.minute)}
@@ -219,20 +223,24 @@ export default function SettingsScreen() {
               disabled: !s.reminderEnabled,
             }}
           />
+          </>
+          ) : null}
         </Section>
 
         <Section title={t('settings.privacy')}>
           <SettingsRow
             first
             title={t('settings.appLock')}
-            sub={t('settings.appLockSub')}
-            toggle={{ value: s.appLock, onChange: (v) => void toggleLock(v) }}
+            sub={LOCK_SUPPORTED ? t('settings.appLockSub') : t('settings.mobileOnly')}
+            toggle={{ value: LOCK_SUPPORTED && s.appLock, onChange: (v) => void toggleLock(v), disabled: !LOCK_SUPPORTED }}
           />
-          <SettingsRow
-            title={t('settings.lockAfter')}
-            value={t(`settings.lockAfterOptions.${s.lockAfterMs}`)}
-            onPress={() => setPicker('lockAfter')}
-          />
+          {LOCK_SUPPORTED ? (
+            <SettingsRow
+              title={t('settings.lockAfter')}
+              value={t(`settings.lockAfterOptions.${s.lockAfterMs}`)}
+              onPress={() => setPicker('lockAfter')}
+            />
+          ) : null}
         </Section>
         </GuideTarget>
 

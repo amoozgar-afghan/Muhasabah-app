@@ -3,7 +3,8 @@ import * as Notifications from 'expo-notifications';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, type ComponentProps } from 'react';
+import { useEffect, type ComponentProps, type ReactNode } from 'react';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNotificationDeepLink } from '@/features/reminders/reminderService';
 import { GuideOverlay } from '@/features/guide/GuideOverlay';
@@ -15,14 +16,16 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+if (Platform.OS !== 'web') {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 const SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
   presentation: 'formSheet',
@@ -59,6 +62,35 @@ function Shell() {
   );
 }
 
+/** On a wide browser window, keep the app at phone width in the middle. Native: no wrapper. */
+function WebFrame({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    // Browsers scroll an overflow:hidden box when focus lands on a screen that is off to the side,
+    // which leaves whole screens shifted. Such boxes are never meant to scroll, so put them back.
+    const onScroll = (e: Event) => {
+      const el = e.target;
+      if (!(el instanceof HTMLElement) || (el.scrollLeft === 0 && el.scrollTop === 0)) return;
+      const cs = getComputedStyle(el);
+      if (cs.overflowX === 'hidden' && cs.overflowY === 'hidden') {
+        el.scrollLeft = 0;
+        el.scrollTop = 0;
+      }
+    };
+    document.addEventListener('scroll', onScroll, true);
+    return () => document.removeEventListener('scroll', onScroll, true);
+  }, []);
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.nav }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', overflow: 'hidden', backgroundColor: colors.bg }}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
 export default function RootLayout() {
   const [loaded, error] = useFonts(fontMap);
   const hasHydrated = useAppStore((s) => s.hasHydrated);
@@ -73,9 +105,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <LockGate>
-          <Shell />
-        </LockGate>
+        <WebFrame>
+          <LockGate>
+            <Shell />
+          </LockGate>
+        </WebFrame>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert } from 'react-native';
+import { confirmAction } from '@/platform/confirm';
 import { ItemForm } from '@/components/ItemForm';
 import { Sheet } from '@/components/Sheet';
 import { Meta } from '@/components/Text';
@@ -30,17 +30,15 @@ export default function ItemScreen() {
         router.back();
       }}
       onDelete={() =>
-        Alert.alert(t('item.deleteTitle', { title: item.title }), t('item.deleteBody'), [
-          { text: t('common.cancel'), style: 'cancel' },
-          {
-            text: t('common.delete'),
-            style: 'destructive',
-            onPress: () => {
-              deleteItem(item.id);
-              router.back();
-            },
+        confirmAction({
+          title: t('item.deleteTitle', { title: item.title }),
+          body: t('item.deleteBody'),
+          confirmText: t('common.delete'),
+          onConfirm: () => {
+            deleteItem(item.id);
+            router.back();
           },
-        ])
+        })
       }
     />
   );

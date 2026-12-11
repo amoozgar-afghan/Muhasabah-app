@@ -1,11 +1,16 @@
 import * as LocalAuthentication from 'expo-local-authentication';
+import { Platform } from 'react-native';
 import { t } from '@/i18n/t';
 
 export type LockCheck =
   | { ok: true }
   | { ok: false; reason: 'noScreenLock' | 'cancelled' | 'error'; message?: string };
 
+/** The lock uses the phone's own screen lock, which a browser does not have. */
+export const LOCK_SUPPORTED = Platform.OS !== 'web';
+
 export async function canUseLock(): Promise<LockCheck> {
+  if (!LOCK_SUPPORTED) return { ok: false, reason: 'noScreenLock', message: t('settings.mobileOnly') };
   try {
     const level = await LocalAuthentication.getEnrolledLevelAsync();
     if (level === LocalAuthentication.SecurityLevel.NONE) {
@@ -18,6 +23,7 @@ export async function canUseLock(): Promise<LockCheck> {
 }
 
 export async function authenticate(): Promise<LockCheck> {
+  if (!LOCK_SUPPORTED) return { ok: false, reason: 'noScreenLock', message: t('settings.mobileOnly') };
   try {
     const r = await LocalAuthentication.authenticateAsync({
       promptMessage: t('lock.prompt'),

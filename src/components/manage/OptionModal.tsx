@@ -36,6 +36,9 @@ export function OptionModal({
         <Pressable
           accessible={false}
           style={{
+            width: '100%',
+            maxWidth: 420,
+            alignSelf: 'center',
             backgroundColor: colors.card,
             borderRadius: 24,
             padding: 16,

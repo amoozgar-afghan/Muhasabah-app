@@ -7,7 +7,7 @@ import { Body, BodyStrong, Meta, Title } from '@/components/Text';
 import { t } from '@/i18n/t';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { measureTargets, type Rect } from './GuideTarget';
+import { measureInWindow, measureTargets, type Rect } from './GuideTarget';
 import { GUIDE_STEPS } from './steps';
 
 const PAD = 6; // spotlight padding around the target
@@ -39,7 +39,11 @@ export function GuideOverlay() {
 function GuideStepView({ index }: { index: number }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: W, height: H } = useWindowDimensions();
+  const win = useWindowDimensions();
+  // The app sits in a phone-width frame on desktop web, so size from our own layout.
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  const W = box?.width ?? win.width;
+  const H = box?.height ?? win.height;
   const pathname = usePathname();
   const def = GUIDE_STEPS[index];
   const total = GUIDE_STEPS.length;
@@ -70,11 +74,7 @@ function GuideStepView({ index }: { index: number }) {
     let prev: Rect | null = null;
     let timer: ReturnType<typeof setTimeout>;
     const origin = (): Promise<{ x: number; y: number }> =>
-      new Promise((res) => {
-        const v = rootRef.current;
-        if (!v) return res({ x: 0, y: 0 });
-        v.measureInWindow((x, y) => res({ x: x || 0, y: y || 0 }));
-      });
+      rootRef.current ? measureInWindow(rootRef.current) : Promise.resolve({ x: 0, y: 0 });
     const tick = async () => {
       const [o, r, d] = await Promise.all([
         origin(),
@@ -151,6 +151,7 @@ function GuideStepView({ index }: { index: number }) {
       ref={rootRef}
       collapsable={false}
       style={{ position: 'absolute', top: 0, start: 0, end: 0, bottom: 0, opacity }}
+      onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
       onStartShouldSetResponder={() => true}
       accessibilityViewIsModal
     >
