@@ -83,6 +83,12 @@ export interface PersistedState {
   inboxReadAt: number;
   /** When onboarding finished (ms); the notifications list starts here. */
   onboardedAt?: number;
+  /**
+   * First day the person tracks (day 1 of their journey). Set when onboarding finishes; moved back
+   * at most 6 days with "+ Earlier day". Days before it are "not started", never counted as missed.
+   * Absent = no limit (data from before this field; the store fills it in on load).
+   */
+  startDate?: DateKey;
 }
 
 export type ZikrPickerCategory = 'morningEvening' | 'afterSalah' | 'beforeSleep' | 'anytime';

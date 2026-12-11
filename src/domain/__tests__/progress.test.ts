@@ -62,8 +62,8 @@ describe('streak', () => {
     markAll(s, today);
     const n = last7Nights(s, today);
     expect(n).toHaveLength(7);
-    expect(n[0]).toEqual({ date: '2026-12-04', reviewed: false });
-    expect(n[6]).toEqual({ date: today, reviewed: true });
+    expect(n[0]).toEqual({ date: '2026-12-04', reviewed: false, notStarted: false });
+    expect(n[6]).toEqual({ date: today, reviewed: true, notStarted: false });
   });
 });
 

@@ -1,4 +1,5 @@
 import { addDays, diffDays, monthRange, rangeKeys, weekRange } from './dates';
+import { journeyStart } from './journey';
 import { countOn, isFlexible, periodOf, statusOn } from './schedule';
 import { PRAYERS } from './types';
 import type { DateKey, Item, PersistedState, PrayerName, PrayerStatus } from './types';
@@ -7,7 +8,10 @@ export type StripCell = 'done' | 'partial' | 'none' | 'notDue';
 export interface Report {
   from: DateKey;
   to: DateKey;
+  /** Tracked days only (from the journey start, through today). */
   days: DateKey[];
+  /** Days of the asked range before the journey start: shown as "not started", never counted. */
+  preStart: DateKey[];
   prayers: {
     possible: number;
     prayed: number;
@@ -35,6 +39,13 @@ export function buildReport(
   const end = to > today ? today : to;
   let start = from;
   if (start <= end && diffDays(end, start) + 1 > MAX_DAYS) start = addDays(end, -(MAX_DAYS - 1));
+  const js = journeyStart(state);
+  let preStart: DateKey[] = [];
+  if (start < js) {
+    const lastPre = addDays(js, -1);
+    preStart = rangeKeys(start, lastPre < end ? lastPre : end);
+    start = js;
+  }
   const days = rangeKeys(start, end);
 
   const grid = {} as Record<PrayerName, (PrayerStatus | null)[]>;
@@ -109,6 +120,7 @@ export function buildReport(
     from: start,
     to: end,
     days,
+    preStart,
     prayers: {
       possible,
       prayed: masjid + alone,

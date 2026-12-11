@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { addDays, isEditable, todayKey } from '../domain/dates';
 import { withDaysReset, withItemOnDays } from '../domain/day-items';
 import { newId } from '../domain/ids';
+import { canAddEarlierDay, earlierStart, inferStartDate } from '../domain/journey';
 import { presetById, presetToItem } from '../domain/presets';
 import { itemOwed, prayerOwed } from '../domain/qada';
 import { statusOn } from '../domain/schedule';
@@ -36,6 +37,8 @@ export interface AppState extends PersistedState {
   /** Close the guide (finished, skipped or declined); it is not offered again. */
   endGuide(): void;
   markInboxRead(at?: number): void;
+  /** Move the journey start back one day (at most 6 days before today); returns the new start. */
+  addEarlierDay(): DateKey | null;
   completeOnboarding(input: {
     name?: string;
     presetIds: string[];
@@ -82,6 +85,7 @@ function persistedOf(s: PersistedState): PersistedState {
     guide: s.guide,
     inboxReadAt: s.inboxReadAt,
     onboardedAt: s.onboardedAt,
+    startDate: s.startDate,
   };
 }
 
@@ -113,6 +117,15 @@ export const useAppStore = create<AppState>()(
           if (at > get().inboxReadAt) save({ inboxReadAt: at });
         },
 
+        addEarlierDay: () => {
+          const today = todayKey();
+          const s = get();
+          if (!canAddEarlierDay(s, today)) return null;
+          const startDate = earlierStart(s, today);
+          save({ startDate });
+          return startDate;
+        },
+
         completeOnboarding: ({ name, presetIds, reminderTime }) => {
           const now = Date.now();
           const today = todayKey();
@@ -133,6 +146,7 @@ export const useAppStore = create<AppState>()(
             guide: 'pending',
             onboardedAt: now,
             inboxReadAt: now,
+            startDate: today,
           });
         },
 
@@ -293,7 +307,15 @@ export const useAppStore = create<AppState>()(
             2,
           ),
 
-        resetAll: () => set({ ...initialPersisted(), lastSavedAt: null, guideStep: null }),
+        // Optional keys are cleared explicitly: `set` merges, so a missing key would keep its old value.
+        resetAll: () =>
+          set({
+            ...initialPersisted(),
+            onboardedAt: undefined,
+            startDate: undefined,
+            lastSavedAt: null,
+            guideStep: null,
+          }),
 
         loadDemoData: () => save({ ...buildDemoState(todayKey()) }),
       };
@@ -324,6 +346,8 @@ export const useAppStore = create<AppState>()(
           qada: { ...base.qada, ...p.qada },
           dayOverrides: p.dayOverrides ?? {},
           profile: p.profile ?? base.profile,
+          // Installs from before start dates: begin at the earliest record (else today).
+          startDate: p.startDate ?? (p.onboarded ? inferStartDate({ prayers: p.prayers ?? {}, itemLogs: p.itemLogs ?? {} }, todayKey()) : undefined),
         };
       },
       onRehydrateStorage: () => () => {

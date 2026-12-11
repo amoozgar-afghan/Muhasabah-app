@@ -10,12 +10,15 @@ import { PrayerStar } from '@/components/PrayerStar';
 import { SavedPill } from '@/components/SavedPill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Segmented } from '@/components/Segmented';
+import { Star } from '@/components/Star';
 import { StarWatermark } from '@/components/StarWatermark';
 import { StatusPopover } from '@/components/StatusPopover';
 import { PlanCard } from '@/components/PlanCard';
 import { Body, BodyStrong, CardTitle, Meta } from '@/components/Text';
+import { Check } from '@/components/icons';
 import { showToast } from '@/components/Toast';
-import { addDays, formatDay, last7 } from '@/domain/dates';
+import { addDays, formatDay } from '@/domain/dates';
+import { canAddEarlierDay, isFirstReview, visibleDays } from '@/domain/journey';
 import { groupExtras } from '@/domain/daily-extra';
 import { isReviewed } from '@/domain/progress';
 import { itemsDueTomorrowForPlan, scheduleSummary } from '@/domain/schedule';
@@ -31,8 +34,20 @@ export default function MuhasabahScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const today = useToday();
-  const days = useMemo(() => last7(today), [today]);
-  const [selected, setSelected] = useState<DateKey>(today);
+  const startDate = useAppStore((s) => s.startDate);
+  const days = useMemo(() => visibleDays({ startDate }, today), [startDate, today]);
+  const canAddEarlier = canAddEarlierDay({ startDate }, today);
+  const [picked, setSelected] = useState<DateKey>(today);
+  // A reset (or a new day) can leave the pick outside the shown days: fall back to today.
+  const selected = days.includes(picked) ? picked : today;
+
+  const addEarlier = useCallback(() => {
+    const k = useAppStore.getState().addEarlierDay();
+    if (k) {
+      Haptics.selectionAsync();
+      setSelected(k);
+    }
+  }, []);
   const [view, setView] = useState<View_>('obligatory');
   const lastToday = useRef(today);
 
@@ -67,7 +82,13 @@ export default function MuhasabahScreen() {
         <ScreenHeader title={t('muhasabah.title')} overline={formatDay(selected)} right={<SavedPill />} />
         <View style={{ paddingHorizontal: 20, gap: 16 }}>
           <GuideTarget id="muhasabah.dates">
-            <DateStrip days={days} selected={selected} onSelect={setSelected} reviewed={reviewed} />
+            <DateStrip
+              days={days}
+              selected={selected}
+              onSelect={setSelected}
+              reviewed={reviewed}
+              onAddEarlier={canAddEarlier ? addEarlier : undefined}
+            />
           </GuideTarget>
           <Segmented
             variant="underline"
@@ -105,10 +126,11 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
     setPrayer(date, prayer, status);
     setOpen(null);
     Haptics.selectionAsync();
-    const after = isReviewed(useAppStore.getState(), date);
+    const st = useAppStore.getState();
+    const after = isReviewed(st, date);
     if (!before && after) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      showToast(t('toast.dayDone'));
+      showToast(isFirstReview(st, date) ? t('toast.firstDay') : t('toast.dayDone'));
     }
   };
 
@@ -117,8 +139,11 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
     tapItem(date, e.item.id);
   };
 
+  const firstDone = useAppStore((s) => isReviewed(s, date) && isFirstReview(s, date));
+
   return (
     <View style={{ gap: 16 }}>
+      {firstDone ? <FirstDayCard /> : null}
       <GuideTarget id="muhasabah.prayers">
       <Card style={{ padding: 18 }}>
         {open !== null ? (
@@ -213,6 +238,37 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
       ) : null}
 
       <Meta style={{ textAlign: 'center', lineHeight: 18 }}>{t('muhasabah.footer')}</Meta>
+    </View>
+  );
+}
+
+function FirstDayCard() {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${t('muhasabah.firstDayTitle')}. ${t('muhasabah.firstDayBody')}`}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        padding: 16,
+        borderRadius: 20,
+        borderWidth: 1.5,
+        borderColor: colors.brass,
+        backgroundColor: colors.card,
+      }}
+    >
+      <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ position: 'absolute' }}>
+          <Star size={44} fill={colors.brass} />
+        </View>
+        <Check size={18} color={colors.onBrass} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <BodyStrong style={{ fontSize: 16 }}>{t('muhasabah.firstDayTitle')}</BodyStrong>
+        <Meta style={{ lineHeight: 18 }}>{t('muhasabah.firstDayBody')}</Meta>
+      </View>
     </View>
   );
 }

@@ -16,7 +16,7 @@ export function StreakCard({
   onCta,
 }: {
   count: number;
-  nights: { date: DateKey; reviewed: boolean; letter: string }[];
+  nights: { date: DateKey; reviewed: boolean; notStarted?: boolean; letter: string }[];
   cta: CtaState;
   onCta(): void;
 }) {
@@ -52,10 +52,18 @@ export function StreakCard({
           <View
             key={n.date}
             accessible
-            accessibilityLabel={`${n.letter}, ${n.reviewed ? t('home.nightReviewed') : t('home.nightNotReviewed')}`}
-            style={{ alignItems: 'center', gap: 4 }}
+            accessibilityLabel={`${n.letter}, ${
+              n.notStarted ? t('home.nightNotStarted') : n.reviewed ? t('home.nightReviewed') : t('home.nightNotReviewed')
+            }`}
+            style={{ alignItems: 'center', gap: 4, opacity: n.notStarted ? 0.4 : 1 }}
           >
-            <Star size={20} fill={n.reviewed ? colors.brass : 'none'} stroke={colors.brass} strokeWidth={1.4} />
+            <Star
+              size={20}
+              fill={n.reviewed ? colors.brass : 'none'}
+              stroke={n.notStarted ? colors.uncheck : colors.brass}
+              strokeWidth={1.4}
+              dashed={n.notStarted}
+            />
             <Meta style={{ fontSize: 10 }}>{n.letter}</Meta>
           </View>
         ))}

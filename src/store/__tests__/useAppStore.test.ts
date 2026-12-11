@@ -156,3 +156,22 @@ describe('per-day list', () => {
     expect(st().itemLogs['2026-12-08']?.[id]).toBe(1);
   });
 });
+
+describe('journey start date', () => {
+  it('onboarding starts the journey today; earlier days go back at most 6', () => {
+    expect(st().startDate).toBeUndefined();
+    st().completeOnboarding({ presetIds: [], reminderTime: { hour: 21, minute: 0 } });
+    expect(st().startDate).toBe(TODAY);
+    expect(st().addEarlierDay()).toBe('2026-12-09');
+    for (let i = 0; i < 5; i++) st().addEarlierDay();
+    expect(st().startDate).toBe('2026-12-04');
+    expect(st().addEarlierDay()).toBeNull();
+    st().resetAll();
+    expect(st().startDate).toBeUndefined();
+  });
+
+  it('demo data starts 27 days back', () => {
+    st().loadDemoData();
+    expect(st().startDate).toBe('2026-11-13');
+  });
+});

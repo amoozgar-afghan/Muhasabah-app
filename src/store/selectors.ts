@@ -24,6 +24,7 @@ function usePersistedSlices(): PersistedState {
   const guide = useAppStore((s) => s.guide);
   const inboxReadAt = useAppStore((s) => s.inboxReadAt);
   const onboardedAt = useAppStore((s) => s.onboardedAt);
+  const startDate = useAppStore((s) => s.startDate);
   return useMemo(
     () => ({
       schemaVersion: 1,
@@ -39,8 +40,9 @@ function usePersistedSlices(): PersistedState {
       guide,
       inboxReadAt,
       onboardedAt,
+      startDate,
     }),
-    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings, guide, inboxReadAt, onboardedAt],
+    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings, guide, inboxReadAt, onboardedAt, startDate],
   );
 }
 

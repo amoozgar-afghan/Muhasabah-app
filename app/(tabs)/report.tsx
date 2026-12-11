@@ -6,7 +6,7 @@ import { HeaderActions } from '@/components/HeaderActions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AzkarStrip } from '@/components/AzkarStrip';
 import { Bar } from '@/components/Bar';
-import { ChevronLeft, ChevronRight } from '@/components/icons';
+import { Check, ChevronLeft, ChevronRight } from '@/components/icons';
 import { PrayerGrid } from '@/components/PrayerGrid';
 import { Segmented } from '@/components/Segmented';
 import { Star } from '@/components/Star';
@@ -14,6 +14,9 @@ import { StarWatermark } from '@/components/StarWatermark';
 import { StatTile } from '@/components/StatTile';
 import { Big, Body, BodyStrong, CardTitle, Meta, Title } from '@/components/Text';
 import { canGoNext, rangeLabel, resolveRange, shiftAnchor } from '@/domain/daily-report';
+import { formatDay } from '@/domain/dates';
+import { daysTracked, FIRST_WEEK_DAYS } from '@/domain/journey';
+import { isReviewed } from '@/domain/progress';
 import { PRAYERS } from '@/domain/types';
 import { t } from '@/i18n/t';
 import { useReport, useToday } from '@/store/selectors';
@@ -33,6 +36,12 @@ export default function ReportScreen() {
   const { prayers } = report;
   const arrows = mode !== 'custom';
   const next = canGoNext(range, today);
+  const startDate = useAppStore((s) => s.startDate);
+  const todayDone = useAppStore((s) => isReviewed(s, today));
+  const prev = !startDate || range.from > startDate;
+  const dayN = daysTracked({ startDate }, today);
+  const showJourney = dayN <= FIRST_WEEK_DAYS && range.from <= today && range.to >= today;
+  const beforeStart = report.days.length === 0 && !!startDate;
 
   const card = { backgroundColor: colors.card, borderRadius: 24, padding: 18, gap: 14 } as const;
   const heading = (label: string) => (
@@ -87,8 +96,10 @@ export default function ReportScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={mode === 'week' ? t('report.prevWeek') : t('report.prevMonth')}
+              accessibilityState={{ disabled: !prev }}
+              disabled={!prev}
               onPress={() => set({ anchor: shiftAnchor(mode as 'week' | 'month', range, -1) })}
-              style={({ pressed }) => [arrowStyle(true), pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [arrowStyle(prev), pressed && { opacity: 0.7 }]}
             >
               <ChevronLeft size={18} color={colors.text} />
             </Pressable>
@@ -124,6 +135,50 @@ export default function ReportScreen() {
         </View>
         </GuideTarget>
 
+        {showJourney ? (
+          <View
+            accessible
+            accessibilityLabel={t(todayDone ? 'report.journeyDayDone' : 'report.journeyDay', { n: dayN })}
+            style={{
+              alignSelf: 'center',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              paddingHorizontal: 16,
+              minHeight: 36,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: colors.brass,
+            }}
+          >
+            <Star size={12} fill={colors.brass} />
+            <BodyStrong color="brass" style={{ fontSize: 13 }}>{t('report.journeyDay', { n: dayN })}</BodyStrong>
+            {todayDone ? <Check size={14} color={colors.brass} /> : null}
+          </View>
+        ) : null}
+
+        {beforeStart ? (
+          <View style={[card, { alignItems: 'flex-start' }]}>
+            <Body color="muted">{t('report.beforeStart', { date: formatDay(startDate) })}</Body>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => set({ mode: 'week', anchor: startDate })}
+              style={({ pressed }) => ({
+                minHeight: 44,
+                paddingHorizontal: 18,
+                borderRadius: 999,
+                backgroundColor: colors.brass,
+                justifyContent: 'center',
+                opacity: pressed ? 0.7 : 1,
+              })}
+            >
+              <BodyStrong color="onBrass">{t('report.goToStart')}</BodyStrong>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {beforeStart ? null : (
+        <>
         <View style={card}>
           <GuideTarget id="report.bar" style={{ gap: 14 }}>
           {heading(t('report.prayers'))}
@@ -207,6 +262,8 @@ export default function ReportScreen() {
             ))
           )}
         </View>
+        </>
+        )}
       </ScrollView>
     </View>
   );

@@ -75,3 +75,11 @@ _(T## — what was done, deviations, follow-ups)_
 - Guide: `src/features/guide/` — `GuideTarget` wraps a spot on a screen; `GuideOverlay` (root layout) navigates to the step's screen, measures the targets and draws the spotlight with react-native-svg. Steps in `steps.ts`.
 - Notifications (bell in every app bar): `src/domain/inbox.ts` derives the list from local data (nightly reminder per day for 7 days, plan for today, streak ≥3, qada owed, last week's prayers). Nothing is fetched; unread = after `inboxReadAt`, marked read when leaving the screen.
 - New persisted fields `guide`, `inboxReadAt`, `onboardedAt` (defaults via merge, no migration). New token `scrim`.
+
+## Fresh start: journey start date (11 Dec)
+- New persisted `startDate` (day 1). Set by `completeOnboarding` (today), cleared by Reset all data, demo seed sets today-27. Older installs get it on load (merge): earliest day with any prayer/item record, else today.
+- `src/domain/journey.ts` holds the rules. Days before the start are "not started": hidden from the Muhasabah date strip, never counted in Report/Home totals, streak, Qada (prayers and items) or the notifications list.
+- Muhasabah: "+ Earlier" chip at the start of the date strip moves the start back one day per tap, at most 6 days before today (`addEarlierDay`).
+- Report: `buildReport` clamps to the start and returns `preStart` (faded dashed columns in a week view); a range fully before the start shows an empty card with "Show my first week"; the previous arrow stops at the start. "Day N of your journey" badge (✓ when tonight is reviewed) for the first 7 days.
+- Home: "Your first week" title for the first 7 days; pre-start days and nights faded. First finished Muhasabah: special toast + "First day complete" card on Muhasabah.
+- Fix: `resetAll` now clears optional keys (`onboardedAt`, `startDate`); Zustand `set` merges, so they used to survive a reset.

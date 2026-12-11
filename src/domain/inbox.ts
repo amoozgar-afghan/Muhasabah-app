@@ -2,6 +2,7 @@
 // Nothing is fetched or stored per entry: the list is rebuilt from settings and logs, so it always
 // matches what the phone reminders said (or would have said) on each night.
 import { addDays, fromKey, toKey, weekRange } from './dates';
+import { journeyStart } from './journey';
 import { isReviewed } from './progress';
 import { prayerOwed } from './qada';
 import { PRAYERS } from './types';
@@ -30,7 +31,8 @@ function at(k: DateKey, hour: number, minute = 0): number {
 function streakEndingOn(state: PersistedState, k: DateKey): number {
   let n = 0;
   let d = k;
-  while (isReviewed(state, d)) {
+  const js = journeyStart(state);
+  while (d >= js && isReviewed(state, d)) {
     n++;
     d = addDays(d, -1);
   }
@@ -51,6 +53,7 @@ export function buildInbox(state: PersistedState, now: Date): InboxEntry[] {
   const today = toKey(now);
   const since = state.onboardedAt ?? 0;
   const s = state.settings;
+  const js = journeyStart(state);
   const out: InboxEntry[] = [];
   const keep = (e: InboxEntry) => {
     if (e.at <= nowMs && e.at >= since) out.push(e);
@@ -59,6 +62,7 @@ export function buildInbox(state: PersistedState, now: Date): InboxEntry[] {
   if (s.reminderEnabled) {
     for (let i = 0; i < INBOX_DAYS; i++) {
       const date = addDays(today, -i);
+      if (date < js) continue;
       const day = state.prayers[date] ?? {};
       const missing = PRAYERS.filter((p) => !day[p]);
       keep({
@@ -88,7 +92,8 @@ export function buildInbox(state: PersistedState, now: Date): InboxEntry[] {
   const lastWeek = weekRange(addDays(weekRange(today, s.weekStartsOn).from, -1), s.weekStartsOn);
   let prayed = 0;
   let possible = 0;
-  const startDay = since ? toKey(new Date(since)) : lastWeek.from;
+  let startDay = since ? toKey(new Date(since)) : lastWeek.from;
+  if (js > startDay) startDay = js;
   for (let d = lastWeek.from; d <= lastWeek.to; d = addDays(d, 1)) {
     if (d < startDay) continue;
     possible += PRAYERS.length;

@@ -8,9 +8,14 @@ import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Body, Meta } from './Text';
 
-/** Prayer x day grid. 7 days or fewer = stretched columns; longer ranges = compact dots, scrolls sideways. */
+/**
+ * Prayer x day grid. 7 days or fewer = stretched columns; longer ranges = compact dots, scrolls sideways.
+ * In a week that holds the journey start, the days before it are shown faded and dashed ("not started").
+ */
 export function PrayerGrid({ report }: { report: Report }) {
   const { colors } = useTheme();
+  const pre = report.preStart.length + report.days.length <= 7 ? report.preStart : [];
+  const cols = [...pre, ...report.days];
   const n = report.days.length;
   const compact = n > 7;
   const cell = compact ? 14 : 0;
@@ -18,8 +23,8 @@ export function PrayerGrid({ report }: { report: Report }) {
 
   const header = (
     <View style={{ flexDirection: 'row', gap, height: 16 }}>
-      {report.days.map((d) => (
-        <View key={d} style={compact ? { width: cell } : { flex: 1 }}>
+      {cols.map((d, i) => (
+        <View key={d} style={[compact ? { width: cell } : { flex: 1 }, i < pre.length && { opacity: 0.45 }]}>
           <Meta style={{ fontSize: compact ? 8 : 10, textAlign: 'center' }}>
             {compact ? format(fromKey(d), 'd') : format(fromKey(d), 'EEEEE')}
           </Meta>
@@ -34,6 +39,20 @@ export function PrayerGrid({ report }: { report: Report }) {
       accessibilityLabel={t('report.gridRow', { prayer: t(`prayers.${p}`), n: report.prayers.missedBy[p] })}
       style={{ flexDirection: 'row', gap, height: 18, alignItems: 'center' }}
     >
+      {pre.map((d) => (
+        <View
+          key={d}
+          style={{
+            flex: 1,
+            height: 18,
+            borderRadius: 9,
+            borderWidth: 1,
+            borderStyle: 'dashed',
+            borderColor: colors.uncheck,
+            opacity: 0.45,
+          }}
+        />
+      ))}
       {report.prayers.grid[p].map((s, i) => (
         <View
           key={i}

@@ -66,7 +66,7 @@ export default function HomeScreen() {
           onCta={() => router.navigate('/(tabs)/muhasabah')}
         />
         <TodayCard progress={model.progress} doneTotal={model.doneTotal} />
-        <WeekPrayerGrid week={model.week} onReport={() => router.navigate('/(tabs)/report')} />
+        <WeekPrayerGrid week={model.week} firstWeek={model.firstWeek} onReport={() => router.navigate('/(tabs)/report')} />
         <PlanVsDoneCard plan={model.plan} />
       </ScrollView>
       <GuideOffer />

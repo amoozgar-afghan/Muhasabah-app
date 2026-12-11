@@ -1,5 +1,6 @@
 import prayersEn from '../i18n/en/prayers';
 import { addDays, rangeKeys } from './dates';
+import { journeyStart } from './journey';
 import { isReviewed } from './progress';
 import { countOn, dayOverrideOf, isFlexible, isFixedDue, periodOf } from './schedule';
 import { PRAYERS } from './types';
@@ -9,9 +10,11 @@ export function missedPrayerCount(state: PersistedState, p: PrayerName): number 
   return missedPrayerDates(state, p).length;
 }
 
+/** Missed prayers count from the journey start only. */
 function missedPrayerDates(state: PersistedState, p: PrayerName): DateKey[] {
+  const start = journeyStart(state);
   return Object.keys(state.prayers)
-    .filter((k) => state.prayers[k]?.[p] === 'missed')
+    .filter((k) => k >= start && state.prayers[k]?.[p] === 'missed')
     .sort();
 }
 
@@ -23,7 +26,9 @@ function missedItemEntries(
 ): { date: DateKey; units: number }[] {
   const item = state.items[id];
   if (!item || item.deletedAt || !item.allowQada) return [];
-  const since = item.qadaSince && item.qadaSince > item.startDate ? item.qadaSince : item.startDate;
+  let since = item.qadaSince && item.qadaSince > item.startDate ? item.qadaSince : item.startDate;
+  const js = journeyStart(state);
+  if (js > since) since = js;
   const last = item.endDate && item.endDate < addDays(today, -1) ? item.endDate : addDays(today, -1);
   if (since > last) return [];
   const out: { date: DateKey; units: number }[] = [];

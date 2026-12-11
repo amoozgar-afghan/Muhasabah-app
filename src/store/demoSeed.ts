@@ -51,6 +51,7 @@ export function buildDemoState(today: DateKey): PersistedState {
   const start = addDays(today, -27);
   const days = rangeKeys(start, today);
   state.onboarded = true;
+  state.startDate = start;
   state.profile = { name: 'Elias' };
 
   // items

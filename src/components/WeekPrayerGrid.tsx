@@ -7,7 +7,16 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Star } from './Star';
 import { Big, BodyStrong, CardTitle, Meta } from './Text';
 
-export function WeekPrayerGrid({ week, onReport }: { week: HomeModel['week']; onReport(): void }) {
+export function WeekPrayerGrid({
+  week,
+  onReport,
+  firstWeek = false,
+}: {
+  week: HomeModel['week'];
+  onReport(): void;
+  /** Title says "Your first week" until 7 days are tracked. */
+  firstWeek?: boolean;
+}) {
   const { colors } = useTheme();
   const total = week.masjid + week.alone + week.missed;
   return (
@@ -15,7 +24,7 @@ export function WeekPrayerGrid({ week, onReport }: { week: HomeModel['week']; on
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Star size={12} fill={colors.brass} />
-          <CardTitle>{t('home.weekTitle')}</CardTitle>
+          <CardTitle>{firstWeek ? t('home.firstWeekTitle') : t('home.weekTitle')}</CardTitle>
         </View>
         <Pressable
           accessibilityRole="link"
@@ -46,9 +55,14 @@ export function WeekPrayerGrid({ week, onReport }: { week: HomeModel['week']; on
             <View
               key={d.date}
               accessible
-              accessibilityLabel={t('home.dayAria', { day: formatShort(d.date), marked })}
+              accessibilityLabel={
+                d.notStarted
+                  ? t('home.dayNotStarted', { day: formatShort(d.date) })
+                  : t('home.dayAria', { day: formatShort(d.date), marked })
+              }
               style={{
                 flex: 1,
+                opacity: d.notStarted ? 0.45 : 1,
                 alignItems: 'center',
                 gap: 4,
                 paddingVertical: 8,
@@ -63,7 +77,10 @@ export function WeekPrayerGrid({ week, onReport }: { week: HomeModel['week']; on
                     width: 12,
                     height: 12,
                     borderRadius: 6,
-                    backgroundColor: s ? colors[s] : colors.emptyCell,
+                    backgroundColor: s ? colors[s] : d.notStarted ? 'transparent' : colors.emptyCell,
+                    borderWidth: d.notStarted ? 1 : 0,
+                    borderStyle: 'dashed',
+                    borderColor: colors.uncheck,
                   }}
                 />
               ))}
