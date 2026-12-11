@@ -1,7 +1,7 @@
 import prayersEn from '../i18n/en/prayers';
 import { addDays, rangeKeys } from './dates';
 import { isReviewed } from './progress';
-import { countOn, isFlexible, isFixedDue, periodOf } from './schedule';
+import { countOn, dayOverrideOf, isFlexible, isFixedDue, periodOf } from './schedule';
 import { PRAYERS } from './types';
 import type { DateKey, ItemId, PersistedState, PrayerName, QadaTarget } from './types';
 
@@ -44,6 +44,7 @@ function missedItemEntries(
   for (const d of rangeKeys(since, last)) {
     if (!isReviewed(state, d)) continue;
     if (!isFixedDue(item, d, hijriOffset)) continue;
+    if (dayOverrideOf(state, id, d) === 'remove') continue;
     const missing = item.timesPerDay - countOn(state, id, d);
     if (missing > 0) out.push({ date: d, units: missing });
   }

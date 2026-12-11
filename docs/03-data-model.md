@@ -73,6 +73,7 @@ export interface PersistedState {
   prayers: Record<DateKey, Partial<Record<PrayerName, PrayerStatus>>>;
   itemLogs: Record<DateKey, Record<ItemId, number>>;  // times done that day (0..timesPerDay)
   plans: Record<DateKey, ItemId[]>;                     // plans[D] = what I intend to do ON day D (set the night before)
+  dayOverrides: Record<DateKey, { add?: ItemId[]; remove?: ItemId[] }>; // My List per-day selection (11 Dec)
   qada: QadaState;
   settings: Settings;
 }

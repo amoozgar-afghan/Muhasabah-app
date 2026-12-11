@@ -15,13 +15,14 @@ function usePersistedSlices(): PersistedState {
   const prayers = useAppStore((s) => s.prayers);
   const itemLogs = useAppStore((s) => s.itemLogs);
   const plans = useAppStore((s) => s.plans);
+  const dayOverrides = useAppStore((s) => s.dayOverrides);
   const qada = useAppStore((s) => s.qada);
   const settings = useAppStore((s) => s.settings);
   const onboarded = useAppStore((s) => s.onboarded);
   const profile = useAppStore((s) => s.profile);
   return useMemo(
-    () => ({ schemaVersion: 1, onboarded, profile, items, prayers, itemLogs, plans, qada, settings }),
-    [onboarded, profile, items, prayers, itemLogs, plans, qada, settings],
+    () => ({ schemaVersion: 1, onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings }),
+    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings],
   );
 }
 
@@ -51,11 +52,16 @@ export function useDayProgress(date: DateKey) {
   return useMemo(() => dayProgress(state, date), [state, date]);
 }
 
+/** Items due on a day as the Muhasabah list shows them (past days include items added since). */
 export function useDueItems(date: DateKey, filter?: { kind?: ItemKind; category?: Category }) {
   const state = usePersistedSlices();
+  const today = useToday();
   const kind = filter?.kind;
   const category = filter?.category;
-  return useMemo(() => dueItemsOn(state, date, { kind, category }), [state, date, kind, category]);
+  return useMemo(
+    () => dueItemsOn(state, date, { kind, category }, today),
+    [state, date, kind, category, today],
+  );
 }
 
 export function useStreak() {

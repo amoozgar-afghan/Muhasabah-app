@@ -10,10 +10,18 @@ import { Arabic, BodyStrong, Meta } from '../Text';
 import { Pill } from '../Pill';
 import { Toggle } from '../Toggle';
 
-export function ManageItemRow({ item, first }: { item: Item; first: boolean }) {
+/** Day view of My List: the toggle puts the item on/off the list for the chosen day(s). */
+export interface DayToggle {
+  state: 'all' | 'none' | 'some';
+  week: boolean;
+  onChange(on: boolean): void;
+}
+
+export function ManageItemRow({ item, first, day }: { item: Item; first: boolean; day?: DayToggle }) {
   const { colors } = useTheme();
   const setItemActive = useAppStore((s) => s.setItemActive);
-  const summary = scheduleSummary(item);
+  const base = scheduleSummary(item);
+  const summary = day?.state === 'some' ? `${base} · ${t('myList.someDays')}` : base;
   return (
     <View
       style={{
@@ -40,11 +48,20 @@ export function ManageItemRow({ item, first }: { item: Item; first: boolean }) {
           <Meta>{item.active ? summary : `${summary} · ${t('myList.paused')}`}</Meta>
         </View>
       </Pressable>
-      <Toggle
-        value={item.active}
-        onChange={(v) => setItemActive(item.id, v)}
-        accessibilityLabel={t('myList.toggleLabel', { title: item.title })}
-      />
+      {day ? (
+        <Toggle
+          value={day.state === 'all'}
+          disabled={!item.active}
+          onChange={(v) => day.onChange(day.state === 'some' ? true : v)}
+          accessibilityLabel={t(day.week ? 'myList.onWeekLabel' : 'myList.onDayLabel', { title: item.title })}
+        />
+      ) : (
+        <Toggle
+          value={item.active}
+          onChange={(v) => setItemActive(item.id, v)}
+          accessibilityLabel={t('myList.toggleLabel', { title: item.title })}
+        />
+      )}
     </View>
   );
 }

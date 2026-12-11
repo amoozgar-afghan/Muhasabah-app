@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Gear } from '@/components/icons';
+import { HeaderActions } from '@/components/HeaderActions';
 import { PlanVsDoneCard } from '@/components/PlanVsDoneCard';
 import { StarWatermark } from '@/components/StarWatermark';
 import { StreakCard } from '@/components/StreakCard';
@@ -56,23 +56,7 @@ export default function HomeScreen() {
               {name ? `${t('home.greeting')}\n${name}` : t('home.greetingNoName')}
             </Title>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('a11y.settings')}
-            onPress={() => router.push('/settings')}
-            style={({ pressed }) => ({
-              width: 44,
-              height: 44,
-              borderRadius: 14,
-              borderWidth: 1,
-              borderColor: colors.border,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.7 : 1,
-            })}
-          >
-            <Gear size={21} color={colors.text} />
-          </Pressable>
+          <HeaderActions />
         </View>
         <StreakCard
           count={model.streak}

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { HeaderActions } from '@/components/HeaderActions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AzkarStrip } from '@/components/AzkarStrip';
 import { Bar } from '@/components/Bar';
@@ -62,7 +63,10 @@ export default function ReportScreen() {
         contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: 20, paddingBottom: 130, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        <Title accessibilityRole="header">{t('tabs.report')}</Title>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <Title accessibilityRole="header" style={{ flex: 1 }} numberOfLines={1}>{t('tabs.report')}</Title>
+          <HeaderActions />
+        </View>
         <Segmented
           variant="pill"
           value={mode}

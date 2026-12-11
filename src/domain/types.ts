@@ -59,6 +59,12 @@ export interface Settings {
   hijriOffset: -2 | -1 | 0 | 1 | 2;
 }
 
+/** Per-day change to the list: `add` shows an item that its schedule would not; `remove` hides one it would. */
+export interface DayOverride {
+  add?: ItemId[];
+  remove?: ItemId[];
+}
+
 export interface PersistedState {
   schemaVersion: 1;
   onboarded: boolean;
@@ -67,6 +73,8 @@ export interface PersistedState {
   prayers: Record<DateKey, Partial<Record<PrayerName, PrayerStatus>>>;
   itemLogs: Record<DateKey, Record<ItemId, number>>;
   plans: Record<DateKey, ItemId[]>;
+  /** Per-day item selection from My List (absent day = the item schedules decide). */
+  dayOverrides: Record<DateKey, DayOverride>;
   qada: QadaState;
   settings: Settings;
 }

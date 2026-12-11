@@ -26,6 +26,7 @@ export function initialPersisted(): PersistedState {
     prayers: {},
     itemLogs: {},
     plans: {},
+    dayOverrides: {},
     qada: emptyQada(),
     settings: { ...DEFAULT_SETTINGS, reminderTime: { ...DEFAULT_SETTINGS.reminderTime } },
   };

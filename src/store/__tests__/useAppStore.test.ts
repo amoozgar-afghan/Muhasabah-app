@@ -136,3 +136,23 @@ describe('store', () => {
     expect(st().settings).toEqual(initialPersisted().settings);
   });
 });
+
+describe('per-day list', () => {
+  it('setItemOnDays hides an item on one day and tapItem follows it; resetDays restores it', () => {
+    const id = st().addPreset('morning-azkar')!;
+    st().setItemOnDays(id, [TODAY], false);
+    expect(st().dayOverrides[TODAY]).toEqual({ remove: [id] });
+    st().tapItem(TODAY, id);
+    expect(st().itemLogs[TODAY]).toBeUndefined();
+    st().resetDays([TODAY]);
+    expect(st().dayOverrides).toEqual({});
+    st().tapItem(TODAY, id);
+    expect(st().itemLogs[TODAY]?.[id]).toBe(1);
+  });
+
+  it('tapItem works on a past day for an item added today', () => {
+    const id = st().addPreset('morning-azkar')!;
+    st().tapItem('2026-12-08', id);
+    expect(st().itemLogs['2026-12-08']?.[id]).toBe(1);
+  });
+});

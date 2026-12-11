@@ -17,7 +17,10 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {/* nestedScrollEnabled: on Android the native form sheet only lets the content scroll back up
+          when the ScrollView joins nested scrolling; otherwise every downward drag moves the sheet. */}
       <ScrollView
+        nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 20, paddingTop: 16, paddingBottom: 24, gap: 16 }}
       >

@@ -66,44 +66,112 @@ function doneInPeriodOtherThan(
   return false;
 }
 
+/** The per-day override for an item on a day (My List day selection), or null. */
+export function dayOverrideOf(
+  state: PersistedState,
+  id: string,
+  k: DateKey,
+): 'add' | 'remove' | null {
+  const o = state.dayOverrides?.[k];
+  if (!o) return null;
+  if (o.remove?.includes(id)) return 'remove';
+  if (o.add?.includes(id)) return 'add';
+  return null;
+}
+
+/** Whether the item's own schedule (not its dates) lands on this day. Flexible items land on every day. */
+function scheduleLandsOn(item: Item, k: DateKey, hijriOffset: number): boolean {
+  const s = item.schedule;
+  switch (s.type) {
+    case 'daily':
+    case 'weeklyAny':
+    case 'monthlyAny':
+      return true;
+    case 'weekdays':
+      return s.days.includes(dayOfWeek(k));
+    case 'hijriDays':
+      return s.days.includes(toHijri(k, hijriOffset).day);
+    case 'once':
+      return s.date === k;
+  }
+}
+
+/** The status of an item on a day, assuming it is due then. */
+function statusFor(state: PersistedState, item: Item, k: DateKey): DueStatus | null {
+  const done = countOn(state, item.id, k);
+  if (!isFlexible(item.schedule)) return { kind: 'fixed', done, target: item.timesPerDay };
+  const period = periodOf(item, k, state.settings.weekStartsOn);
+  if (!period) return null;
+  return {
+    kind: 'flexible',
+    done,
+    target: 1,
+    doneElsewhere: doneInPeriodOtherThan(state, item.id, period, k),
+    period,
+  };
+}
+
+/**
+ * Due by the item's schedule and dates, ignoring per-day overrides.
+ * With `today`, a day before the item's start date still counts when the item has already started
+ * (a past day shows the current list); a future start date is always respected.
+ */
+export function scheduledOn(
+  state: PersistedState,
+  item: Item,
+  k: DateKey,
+  today?: DateKey,
+): boolean {
+  if (!item.active || item.deletedAt) return false;
+  if (item.endDate && k > item.endDate) return false;
+  if (k < item.startDate) {
+    const relaxed = today !== undefined && item.startDate <= today;
+    if (!relaxed) return false;
+  }
+  return scheduleLandsOn(item, k, state.settings.hijriOffset);
+}
+
 /** The due status of an item on a day, or null when it is not due that day. */
 export function statusOn(
   state: PersistedState,
   item: Item,
   k: DateKey,
-  /** History mode (Report, day progress): a paused item still counts on days where it has a mark. */
+  /** History mode (Report, day progress): paused, removed or not-yet-started items count only on days with a mark. */
   history = false,
+  /** Muhasabah mode: pass today so past days show items added since (see `scheduledOn`). */
+  today?: DateKey,
 ): DueStatus | null {
-  if (history && !item.active && !item.deletedAt) {
-    const st = statusOn(state, { ...item, active: true }, k);
-    return st && st.done > 0 ? st : null;
-  }
-  if (isFlexible(item.schedule)) {
-    if (!isActiveOn(item, k)) return null;
-    const period = periodOf(item, k, state.settings.weekStartsOn);
-    if (!period) return null;
-    return {
-      kind: 'flexible',
-      done: countOn(state, item.id, k),
-      target: 1,
-      doneElsewhere: doneInPeriodOtherThan(state, item.id, period, k),
-      period,
+  if (item.deletedAt) return null;
+  const ov = dayOverrideOf(state, item.id, k);
+  if (history) {
+    const markedOnly = () => {
+      const st = statusFor(state, item, k);
+      return st && st.done > 0 ? st : null;
     };
+    if (ov === 'remove') return markedOnly();
+    if (ov === 'add') return item.active ? statusFor(state, item, k) : markedOnly();
+    if (!item.active) {
+      return scheduledOn(state, { ...item, active: true }, k, item.startDate) ? markedOnly() : null;
+    }
+    if (k < item.startDate) return scheduledOn(state, item, k, item.startDate) ? markedOnly() : null;
+    return scheduledOn(state, item, k) ? statusFor(state, item, k) : null;
   }
-  if (!isFixedDue(item, k, state.settings.hijriOffset)) return null;
-  return { kind: 'fixed', done: countOn(state, item.id, k), target: item.timesPerDay };
+  if (!item.active || ov === 'remove') return null;
+  if (ov === 'add') return statusFor(state, item, k);
+  return scheduledOn(state, item, k, today) ? statusFor(state, item, k) : null;
 }
 
 export function dueItemsOn(
   state: PersistedState,
   k: DateKey,
   filter?: { kind?: ItemKind; category?: Category },
+  today?: DateKey,
 ): DueEntry[] {
   const out: DueEntry[] = [];
   for (const item of Object.values(state.items)) {
     if (filter?.kind && item.kind !== filter.kind) continue;
     if (filter?.category && item.category !== filter.category) continue;
-    const status = statusOn(state, item, k);
+    const status = statusOn(state, item, k, false, today);
     if (status) out.push({ item, status });
   }
   return out.sort((a, b) => a.item.order - b.item.order);

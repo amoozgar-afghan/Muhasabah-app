@@ -39,6 +39,8 @@ _(T## — what was done, deviations, follow-ups)_
   - Kept from template, currently unused: `@expo/ui`, `expo-device`, `expo-glass-effect`, `expo-image`, `expo-symbols`, `expo-web-browser`, `react-native-gesture-handler`, `.claude/settings.json` (enables the Expo Claude plugin), `.vscode/`. Removed: template `LICENSE` (Expo's copyright), template `AGENTS.md` (ours kept), reset script. App icon/adaptive icon are still the Expo defaults.
 
 ## Decisions
+- 2026-12-11: Per-day list. `dayOverrides[D] = { add, remove }` changes the list for one day only; a day without one follows the item schedules. Muhasabah on a past day shows items added since (start date relaxed back to today − 6 via `statusOn(..., today)`); Report/progress count a pre-start or removed day only if it was marked; a removed day never counts as a Qada miss. No schema bump (field defaults to `{}` on load). Domain: `src/domain/day-items.ts`.
+- 2026-12-11: Settings gear lives in every tab's app bar (`HeaderActions`, room for a future bell). Form sheets use `nestedScrollEnabled` so content scrolls back up on Android.
 - 2026-12-10 (T01): Routes in root `app/`, `@/` = `src/`. `expo-notifications` plugin added without options (local notifications only). App background + splash `#0E2420`.
 - 2026-12-10: Versions pinned to Expo SDK 58 / RN 0.88 / zustand 5 / date-fns 4; exact contracts in `docs/08-interfaces.md`.
 - 2026-12-10: Sheets = Expo Router `formSheet` routes; pickers = `@react-native-community/datetimepicker`; confirms = `Alert`.

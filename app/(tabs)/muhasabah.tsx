@@ -45,6 +45,11 @@ export default function MuhasabahScreen() {
     }, [today]),
   );
 
+  const openList = useCallback(
+    () => router.navigate({ pathname: '/(tabs)/my-list', params: { date: selected, at: String(Date.now()) } }),
+    [router, selected],
+  );
+
   const { nights } = useStreak();
   const reviewed = useMemo(
     () => Object.fromEntries(nights.map((n) => [n.date, n.reviewed])) as Record<DateKey, boolean>,
@@ -71,9 +76,9 @@ export default function MuhasabahScreen() {
             ]}
           />
           {view === 'obligatory' ? (
-            <ObligatoryView date={selected} onEditList={() => router.push('/(tabs)/my-list')} />
+            <ObligatoryView date={selected} onEditList={openList} />
           ) : (
-            <ExtraView date={selected} onOpenList={() => router.push('/(tabs)/my-list')} />
+            <ExtraView date={selected} onOpenList={openList} />
           )}
         </View>
       </ScrollView>
@@ -184,7 +189,18 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
 
       {deeds.length > 0 ? (
         <Card style={{ padding: 18 }}>
-          <CardTitle style={{ marginBottom: 6 }}>{t('muhasabah.obligatoryDeeds')}</CardTitle>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+            <CardTitle>{t('muhasabah.obligatoryDeeds')}</CardTitle>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t('muhasabah.editAria')}
+              onPress={onEditList}
+              hitSlop={12}
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <BodyStrong color="brass" style={{ fontSize: 13 }}>{t('muhasabah.edit')}</BodyStrong>
+            </Pressable>
+          </View>
           {deeds.map((e) => (
             <ItemRow key={e.item.id} item={e.item} status={e.status} onPress={() => tap(e)} />
           ))}
@@ -266,6 +282,15 @@ function ExtraView({ date, onOpenList }: { date: DateKey; onOpenList(): void }) 
           </Card>
         ))
       )}
+      {groups.length > 0 ? (
+        <Pressable
+          accessibilityRole="link"
+          onPress={onOpenList}
+          style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'center' }}
+        >
+          <BodyStrong color="brass" style={{ fontSize: 13 }}>{t('muhasabah.editDay')}</BodyStrong>
+        </Pressable>
+      ) : null}
       <PlanCard
         date={next}
         items={planItems}

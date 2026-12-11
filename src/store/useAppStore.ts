@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { addDays, isEditable, todayKey } from '../domain/dates';
+import { withDaysReset, withItemOnDays } from '../domain/day-items';
 import { newId } from '../domain/ids';
 import { presetById, presetToItem } from '../domain/presets';
 import { itemOwed, prayerOwed } from '../domain/qada';
@@ -37,6 +38,10 @@ export interface AppState extends PersistedState {
   tapItem(date: DateKey, id: ItemId): void;
   setItemCount(date: DateKey, id: ItemId, n: number): void;
   togglePlan(date: DateKey, id: ItemId): void;
+  /** My List day view: put an item on (or take it off) the list for these days only. */
+  setItemOnDays(id: ItemId, dates: DateKey[], on: boolean): void;
+  /** Clear the per-day selection of these days (back to the every-day list). */
+  resetDays(dates: DateKey[]): void;
   addItem(input: Omit<Item, 'id' | 'order' | 'createdAt'>): ItemId;
   addPreset(presetId: string): ItemId | null;
   updateItem(id: ItemId, patch: Partial<Omit<Item, 'id' | 'kind' | 'createdAt'>>): void;
@@ -64,6 +69,7 @@ function persistedOf(s: PersistedState): PersistedState {
     prayers: s.prayers,
     itemLogs: s.itemLogs,
     plans: s.plans,
+    dayOverrides: s.dayOverrides,
     qada: s.qada,
     settings: s.settings,
   };
@@ -121,7 +127,7 @@ export const useAppStore = create<AppState>()(
           const s = get();
           const item = s.items[id];
           if (!item || item.deletedAt || !isEditable(date, todayKey())) return;
-          const status = statusOn(s, item, date);
+          const status = statusOn(s, item, date, false, todayKey());
           if (!status) return;
           if (status.kind === 'flexible' && status.doneElsewhere) return;
           const n = s.itemLogs[date]?.[id] ?? 0;
@@ -148,6 +154,15 @@ export const useAppStore = create<AppState>()(
           else plans[date] = next;
           save({ plans });
         },
+
+        setItemOnDays: (id, dates, on) => {
+          const s = get();
+          const item = s.items[id];
+          if (!item || item.deletedAt) return;
+          save({ dayOverrides: withItemOnDays(s, item, dates, on, todayKey()) });
+        },
+
+        resetDays: (dates) => save({ dayOverrides: withDaysReset(get().dayOverrides, dates) }),
 
         addItem: (input) => {
           const id = newId();
@@ -283,6 +298,7 @@ export const useAppStore = create<AppState>()(
           ...p,
           settings: { ...base.settings, ...p.settings },
           qada: { ...base.qada, ...p.qada },
+          dayOverrides: p.dayOverrides ?? {},
           profile: p.profile ?? base.profile,
         };
       },

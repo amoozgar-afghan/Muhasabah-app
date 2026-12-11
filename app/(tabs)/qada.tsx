@@ -29,15 +29,6 @@ export default function QadaScreen() {
       <ScreenHeader
         title={t('tabs.qada')}
         overline={t('qada.sub')}
-        right={
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push('/settings')}
-            style={{ minHeight: 44, justifyContent: 'center' }}
-          >
-            <BodyStrong color="brass">{t('qada.settings')}</BodyStrong>
-          </Pressable>
-        }
       />
       <ScrollView
         contentContainerStyle={{ padding: 20, paddingBottom: 140, gap: 16 }}
