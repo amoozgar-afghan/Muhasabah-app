@@ -44,3 +44,21 @@ example
 
 # third-party design reference (do not ship or copy)
 Islamic App design.webp
+
+# secrets (keep .env.example if added)
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+credentials.json
+
+# build outputs
+*.apk
+*.aab
+*.ipa
+build/
+coverage/
+
+# local agent/editor settings
+.claude/settings.local.json
