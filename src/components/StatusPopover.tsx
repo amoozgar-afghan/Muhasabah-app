@@ -86,6 +86,29 @@ export function StatusPopover({
           </Pressable>
         );
       })}
+      {current ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('muhasabah.clear')}, ${t('muhasabah.clearSub')}`}
+          onPress={() => onPick(null)}
+          style={({ pressed }) => ({
+            flex: 0.8,
+            minHeight: 54,
+            borderRadius: radius.option,
+            borderWidth: 1.5,
+            borderStyle: 'dashed',
+            borderColor: colors.onPopover,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
+          <BodyStrong style={{ color: colors.onPopover, fontSize: 13 }}>{t('muhasabah.clear')}</BodyStrong>
+          <Tag style={{ color: colors.onPopover, fontSize: 10, textTransform: 'none', letterSpacing: 0, opacity: 0.8 }}>
+            {t('muhasabah.clearSub')}
+          </Tag>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

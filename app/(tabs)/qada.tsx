@@ -68,6 +68,7 @@ export default function QadaScreen() {
                 first={i === 0}
                 onMadeUp={() => madeUp(r.target)}
                 onUndo={() => undo(r.target)}
+                onEdit={() => router.push({ pathname: '/qada-add', params: { target: r.target } })}
               />
             ))}
           </View>
@@ -85,6 +86,7 @@ export default function QadaScreen() {
                   first
                   onMadeUp={() => madeUp(r.target)}
                   onUndo={() => undo(r.target)}
+                  onEdit={() => router.push({ pathname: '/qada-add', params: { target: r.target } })}
                 />
                 <View style={{ paddingBottom: 10 }}>
                   <Bar

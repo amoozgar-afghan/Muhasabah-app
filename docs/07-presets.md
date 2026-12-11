@@ -76,3 +76,15 @@ Arabic on these cards = the preset's `arabic`. Proofreading status: checked by C
 - Reminder title: "Time for Muhasabah" · body: "Review today and plan tomorrow."
 - Day-done toast: "Muhasabah done for tonight. May Allah accept."
 - Qada empty: "Nothing to make up. Alhamdulillah."
+
+## Added 11 Dec (Elias)
+| id | Title | Arabic | Type | Times/day | Repeat |
+|---|---|---|---|---|---|
+| la-ilaha-illallah | La ilaha illallah | لَا إِلَٰهَ إِلَّا اللَّهُ | Extra · anytime | 1 | |
+| subhanallah-azim | SubhanAllahi wa bihamdihi, SubhanAllahil Azim | سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ | Extra · anytime | 1 | |
+| astaghfirullah-azim | Astaghfirullah al-Azim | أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ مِنْ كُلِّ ذَنْبٍ وَأَتُوبُ إِلَيْهِ | Extra · anytime | 1 | 100 |
+| sleep-azkar | Azkar before sleep (Adhkar al-Nawm) | أَذْكَارُ النَّوْمِ | Obligatory · before sleep | 1 | |
+| ya-hayyu-ya-qayyum | Ya Hayyu ya Qayyum | يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ ... | Extra · morning & evening | 2 | |
+| subhanallah-adada-khalqihi | SubhanAllahi wa bihamdihi, adada khalqihi | سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ ... | Extra · morning & evening | 2 | 3 |
+
+"Repeat" (`Item.reps`) is a label only: one tick = the whole set (no counter). Any zikr can set it in its form.

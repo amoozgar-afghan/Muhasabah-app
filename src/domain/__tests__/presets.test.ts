@@ -3,7 +3,7 @@ import { newId } from '../ids';
 
 describe('presets', () => {
   it('has all rows and unique ids', () => {
-    expect(ZIKR_PRESETS).toHaveLength(17);
+    expect(ZIKR_PRESETS).toHaveLength(23);
     expect(DEED_PRESETS).toHaveLength(14);
     const ids = [...ZIKR_PRESETS, ...DEED_PRESETS].map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);

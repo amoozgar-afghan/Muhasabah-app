@@ -4,11 +4,13 @@ import { Pressable, View } from 'react-native';
 import { scheduleSummary } from '@/domain/schedule';
 import type { Item } from '@/domain/types';
 import { t } from '@/i18n/t';
+import { confirmAction } from '@/platform/confirm';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Arabic, BodyStrong, Meta } from '../Text';
 import { Pill } from '../Pill';
 import { Toggle } from '../Toggle';
+import { Trash } from '../icons';
 
 /** Day view of My List: the toggle puts the item on/off the list for the chosen day(s). */
 export interface DayToggle {
@@ -20,6 +22,13 @@ export interface DayToggle {
 export function ManageItemRow({ item, first, day }: { item: Item; first: boolean; day?: DayToggle }) {
   const { colors } = useTheme();
   const setItemActive = useAppStore((s) => s.setItemActive);
+  const remove = () =>
+    confirmAction({
+      title: t('myList.removeTitle', { title: item.title }),
+      body: t('myList.removeBody'),
+      confirmText: t('myList.remove'),
+      onConfirm: () => useAppStore.getState().deleteItem(item.id),
+    });
   const base = scheduleSummary(item);
   const summary = day?.state === 'some' ? `${base} · ${t('myList.someDays')}` : base;
   return (
@@ -47,6 +56,15 @@ export function ManageItemRow({ item, first, day }: { item: Item; first: boolean
           />
           <Meta>{item.active ? summary : `${summary} · ${t('myList.paused')}`}</Meta>
         </View>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('myList.removeA11y', { title: item.title })}
+        onPress={remove}
+        hitSlop={4}
+        style={({ pressed }) => ({ width: 40, height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+      >
+        <Trash size={19} color={colors.muted} />
       </Pressable>
       {day ? (
         <Toggle

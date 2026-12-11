@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { formatDay } from '@/domain/dates';
+import { calFormatDay } from '@/domain/calendar';
+import { useCalOpts } from '@/store/selectors';
 import type { DateKey, Item, ItemId } from '@/domain/types';
 import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -21,6 +22,7 @@ export function PlanCard({
   onToggle(id: ItemId): void;
 }) {
   const { colors } = useTheme();
+  const cal = useCalOpts();
   const count = planned.length;
   return (
     <View
@@ -40,7 +42,7 @@ export function PlanCard({
     >
       <View style={{ alignItems: 'center', gap: 2 }}>
         <CardTitle style={{ fontSize: 21 }}>{t('muhasabah.planTitle')}</CardTitle>
-        <Meta>{t('muhasabah.planSub', { date: formatDay(date) })}</Meta>
+        <Meta>{t('muhasabah.planSub', { date: calFormatDay(date, cal) })}</Meta>
       </View>
       {items.length === 0 ? (
         <Body color="muted" style={{ textAlign: 'center' }}>{t('muhasabah.planEmpty')}</Body>

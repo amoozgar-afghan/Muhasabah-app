@@ -9,8 +9,7 @@ import { StreakCard } from '@/components/StreakCard';
 import { Meta, Title } from '@/components/Text';
 import { TodayCard } from '@/components/TodayCard';
 import { WeekPrayerGrid } from '@/components/WeekPrayerGrid';
-import { formatHijri, toHijri } from '@/domain/hijri';
-import { formatShort } from '@/domain/dates';
+import { calFormatFull, calFormatShort } from '@/domain/calendar';
 import { buildHomeModel } from '@/domain/daily-home';
 import { t } from '@/i18n/t';
 import { useToday } from '@/store/selectors';
@@ -35,9 +34,12 @@ export default function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [today, settings, items, prayers, itemLogs, plans],
   );
+  // Chosen calendar first; the second date is Hijri (or Gregorian when Hijri is the main one).
+  const main = settings.calendar ?? 'gregorian';
+  const second = main === 'hijri' ? 'gregorian' : 'hijri';
   const dateLine = t('home.dateLine', {
-    date: formatShort(today),
-    hijri: formatHijri(toHijri(today, settings.hijriOffset)),
+    date: calFormatShort(today, { calendar: main, hijriOffset: settings.hijriOffset }),
+    hijri: calFormatFull(today, { calendar: second, hijriOffset: settings.hijriOffset }),
   });
 
   return (

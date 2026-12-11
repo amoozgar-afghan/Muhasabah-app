@@ -1,4 +1,5 @@
-import { addDays, diffDays, formatMonth, formatRange, monthRange, weekRange } from './dates';
+import { calFormatMonth, calFormatRange, calMonthRange, type CalOpts } from './calendar';
+import { addDays, diffDays, weekRange } from './dates';
 import type { DateKey } from './types';
 
 export type ReportMode = 'week' | 'month' | 'custom';
@@ -12,9 +13,17 @@ export interface RangeInput {
 }
 
 /** The inclusive range the Report shows (the end may be after today; buildReport clamps). */
-export function resolveRange(r: RangeInput, today: DateKey, weekStartsOn: 0 | 1 | 6): { from: DateKey; to: DateKey } {
+const GREGORIAN: CalOpts = { calendar: 'gregorian', hijriOffset: 0 };
+
+/** Months follow the chosen calendar (a Hijri month runs 1 Rajab – 29/30 Rajab, and so on). */
+export function resolveRange(
+  r: RangeInput,
+  today: DateKey,
+  weekStartsOn: 0 | 1 | 6,
+  cal: CalOpts = GREGORIAN,
+): { from: DateKey; to: DateKey } {
   if (r.mode === 'custom' && r.from && r.to) return { from: r.from, to: r.to };
-  if (r.mode === 'month') return monthRange(r.anchor);
+  if (r.mode === 'month') return calMonthRange(r.anchor, cal);
   return weekRange(r.mode === 'custom' ? today : r.anchor, weekStartsOn);
 }
 
@@ -29,8 +38,17 @@ export function canGoNext(range: { to: DateKey }, today: DateKey): boolean {
   return range.to < today;
 }
 
-export function rangeLabel(mode: ReportMode, range: { from: DateKey; to: DateKey }): string {
-  return mode === 'month' ? formatMonth(range.from) : formatRange(range.from, range.to);
+/**
+ * Previous arrow: allowed while the range still reaches the journey start (so the step that lands
+ * fully before the start is allowed once, and shows "before you started"). No start = no limit.
+ */
+export function canGoPrev(range: { from: DateKey; to: DateKey }, startDate: DateKey | undefined): boolean {
+  if (!startDate) return true;
+  return range.to >= startDate;
+}
+
+export function rangeLabel(mode: ReportMode, range: { from: DateKey; to: DateKey }, cal: CalOpts = GREGORIAN): string {
+  return mode === 'month' ? calFormatMonth(range.from, cal) : calFormatRange(range.from, range.to, cal);
 }
 
 /** Custom range rules: from <= to <= today, at most 366 days. */

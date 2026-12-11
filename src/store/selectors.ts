@@ -1,3 +1,4 @@
+import type { CalOpts } from '../domain/calendar';
 import { useEffect, useMemo, useState } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import { addDays, fromKey, todayKey } from '../domain/dates';
@@ -145,4 +146,11 @@ export function useInbox() {
     const entries = buildInbox(state, new Date(now));
     return { entries, unread: unreadCount(entries, state.inboxReadAt), now };
   }, [state, now]);
+}
+
+/** The chosen calendar (Settings > Calendar) and Hijri offset, for the `cal*` date formatters. */
+export function useCalOpts(): CalOpts {
+  const calendar = useAppStore((s) => s.settings.calendar ?? 'gregorian');
+  const hijriOffset = useAppStore((s) => s.settings.hijriOffset);
+  return useMemo(() => ({ calendar, hijriOffset }), [calendar, hijriOffset]);
 }

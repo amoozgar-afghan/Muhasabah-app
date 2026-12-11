@@ -5,7 +5,7 @@ import { qadaSubline } from '@/domain/manage-qada';
 import type { QadaRow as Row } from '@/domain/qada';
 import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Check } from './icons';
+import { Check, Pencil, Undo } from './icons';
 import { Arabic, BodyStrong, Meta } from './Text';
 
 export function QadaRow({
@@ -14,12 +14,15 @@ export function QadaRow({
   first,
   onMadeUp,
   onUndo,
+  onEdit,
 }: {
   row: Row;
   variant: 'prayer' | 'item';
   first?: boolean;
   onMadeUp(): void;
   onUndo(): void;
+  /** Opens the older-entries editor. */
+  onEdit?: () => void;
 }) {
   const { colors } = useTheme();
   const done = row.owed === 0;
@@ -91,7 +94,36 @@ export function QadaRow({
           {variant === 'prayer' && row.arabic ? <Arabic style={{ fontSize: 16 }}>{row.arabic}</Arabic> : null}
         </View>
         {subText ? <Meta>{subText}</Meta> : null}
+        {variant === 'prayer' && row.base > 0 ? <Meta>{t('qada.older', { n: row.base })}</Meta> : null}
+        {onEdit && row.base > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('qada.editOlderA11y', { title: row.title })}
+            onPress={onEdit}
+            hitSlop={8}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 30 }}
+          >
+            <Pencil size={13} color={colors.brass} />
+            <Meta color="brass" style={{ fontFamily: undefined }}>{t('qada.editOlder')}</Meta>
+          </Pressable>
+        ) : null}
       </View>
+      {row.madeUp > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('qada.undoA11y', { title: row.title })}
+          onPress={confirmUndo}
+          style={({ pressed }) => ({
+            width: 40,
+            height: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Undo size={18} color={colors.muted} />
+        </Pressable>
+      ) : null}
       <BodyStrong color={done ? 'muted' : 'missed'} style={{ fontSize: 22, minWidth: 28, textAlign: 'right' }}>
         {row.owed}
       </BodyStrong>

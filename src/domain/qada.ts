@@ -10,9 +10,16 @@ export function missedPrayerCount(state: PersistedState, p: PrayerName): number 
   return missedPrayerDates(state, p).length;
 }
 
-/** Missed prayers count from the journey start only. */
+/** First day whose misses count: the journey start, or the last "Reset Qada" day if later. */
+export function qadaCountFrom(state: Pick<PersistedState, 'startDate' | 'qada'>): DateKey {
+  const js = journeyStart(state);
+  const cf = state.qada.countFrom;
+  return cf && cf > js ? cf : js;
+}
+
+/** Missed prayers count from the journey start (or the last Qada reset) only. */
 function missedPrayerDates(state: PersistedState, p: PrayerName): DateKey[] {
-  const start = journeyStart(state);
+  const start = qadaCountFrom(state);
   return Object.keys(state.prayers)
     .filter((k) => k >= start && state.prayers[k]?.[p] === 'missed')
     .sort();
@@ -27,7 +34,7 @@ function missedItemEntries(
   const item = state.items[id];
   if (!item || item.deletedAt || !item.allowQada) return [];
   let since = item.qadaSince && item.qadaSince > item.startDate ? item.qadaSince : item.startDate;
-  const js = journeyStart(state);
+  const js = qadaCountFrom(state);
   if (js > since) since = js;
   const last = item.endDate && item.endDate < addDays(today, -1) ? item.endDate : addDays(today, -1);
   if (since > last) return [];

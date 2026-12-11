@@ -4,26 +4,28 @@ import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { Sheet } from '@/components/Sheet';
 import { Body, BodyStrong, Meta, Tag } from '@/components/Text';
-import { diffDays, formatShort, fromKey, toKey } from '@/domain/dates';
+import { calFormatShort } from '@/domain/calendar';
+import { diffDays, fromKey, toKey } from '@/domain/dates';
 import { isValidCustom, resolveRange } from '@/domain/daily-report';
 import { presetRange, type RangePreset } from '@/domain/report';
 import type { DateKey } from '@/domain/types';
 import { t } from '@/i18n/t';
-import { useToday } from '@/store/selectors';
+import { useCalOpts, useToday } from '@/store/selectors';
 import { useAppStore } from '@/store/useAppStore';
 import { useReportRange } from '@/store/reportRange';
 import { useTheme } from '@/theme/ThemeProvider';
 import { WebPickerInput } from '@/platform/WebPickerInput';
 
-const PRESETS: RangePreset[] = ['thisWeek', 'lastWeek', 'last30', 'thisMonth'];
+const PRESETS: RangePreset[] = ['thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'last30'];
 
 export default function ReportRangeSheet() {
   const { colors } = useTheme();
   const router = useRouter();
   const today = useToday();
   const weekStartsOn = useAppStore((s) => s.settings.weekStartsOn);
+  const cal = useCalOpts();
   const store = useReportRange();
-  const initial = resolveRange(store, today, weekStartsOn);
+  const initial = resolveRange(store, today, weekStartsOn, cal);
   const [from, setFrom] = useState<DateKey>(initial.from);
   const [to, setTo] = useState<DateKey>(initial.to > today ? today : initial.to);
   const valid = isValidCustom(from, to, today);
@@ -71,11 +73,11 @@ export default function ReportRangeSheet() {
       ) : Platform.OS === 'android' ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${label}, ${formatShort(value)}`}
+          accessibilityLabel={`${label}, ${calFormatShort(value, cal)}`}
           onPress={() => pickDate(which)}
           style={{ minHeight: 44, justifyContent: 'center' }}
         >
-          <BodyStrong color="brass">{formatShort(value)}</BodyStrong>
+          <BodyStrong color="brass">{calFormatShort(value, cal)}</BodyStrong>
         </Pressable>
       ) : (
         <DateTimePicker
@@ -124,7 +126,7 @@ export default function ReportRangeSheet() {
         <Meta>{t('report.quickPicks')}</Meta>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {PRESETS.map((p) => {
-            const r = presetRange(p, today, weekStartsOn);
+            const r = presetRange(p, today, weekStartsOn, cal);
             const on = r.from === from && r.to === to;
             return (
               <Pressable

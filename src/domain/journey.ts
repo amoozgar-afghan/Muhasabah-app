@@ -46,6 +46,20 @@ export function earlierStart(state: Pick<PersistedState, 'startDate'>, today: Da
   return cur > earliestStart(today) ? addDays(cur, -1) : cur;
 }
 
+/**
+ * Whether the first shown day can be taken off the strip again (undo of "+ Earlier day").
+ * Only a start that was moved back within the last 6 days, never today itself.
+ */
+export function canRemoveEarliestDay(state: Pick<PersistedState, 'startDate'>, today: DateKey): boolean {
+  return !!state.startDate && state.startDate < today && state.startDate >= earliestStart(today);
+}
+
+/** The start moved forward one day (never after today). */
+export function laterStart(state: Pick<PersistedState, 'startDate'>, today: DateKey): DateKey {
+  const cur = state.startDate ?? today;
+  return cur < today ? addDays(cur, 1) : today;
+}
+
 /** Days the Muhasabah date strip shows: the start (or 6 days ago, if later) through today. */
 export function visibleDays(state: Pick<PersistedState, 'startDate'>, today: DateKey): DateKey[] {
   const min = earliestStart(today);

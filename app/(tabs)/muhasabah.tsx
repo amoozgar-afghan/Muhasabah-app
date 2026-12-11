@@ -4,7 +4,7 @@ import { GuideTarget } from '@/features/guide/GuideTarget';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Card } from '@/components/Card';
-import { DateStrip } from '@/components/DateStrip';
+import { DaySelector, useStripDay } from '@/components/DateStrip';
 import { ItemRow } from '@/components/ItemRow';
 import { PrayerStar } from '@/components/PrayerStar';
 import { SavedPill } from '@/components/SavedPill';
@@ -17,14 +17,16 @@ import { PlanCard } from '@/components/PlanCard';
 import { Body, BodyStrong, CardTitle, Meta } from '@/components/Text';
 import { Check } from '@/components/icons';
 import { showToast } from '@/components/Toast';
-import { addDays, formatDay } from '@/domain/dates';
-import { canAddEarlierDay, isFirstReview, visibleDays } from '@/domain/journey';
+import { calFormatDay } from '@/domain/calendar';
+import { addDays } from '@/domain/dates';
+import { isFirstReview } from '@/domain/journey';
 import { groupExtras } from '@/domain/daily-extra';
 import { isReviewed } from '@/domain/progress';
 import { itemsDueTomorrowForPlan, scheduleSummary } from '@/domain/schedule';
 import { PRAYERS, type DateKey, type DueEntry, type PrayerName, type PrayerStatus } from '@/domain/types';
 import { t } from '@/i18n/t';
-import { useDueItems, useStreak, useToday } from '@/store/selectors';
+import { useCalOpts, useDueItems, useToday } from '@/store/selectors';
+import { useSelectedDay } from '@/store/selectedDay';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -34,20 +36,8 @@ export default function MuhasabahScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const today = useToday();
-  const startDate = useAppStore((s) => s.startDate);
-  const days = useMemo(() => visibleDays({ startDate }, today), [startDate, today]);
-  const canAddEarlier = canAddEarlierDay({ startDate }, today);
-  const [picked, setSelected] = useState<DateKey>(today);
-  // A reset (or a new day) can leave the pick outside the shown days: fall back to today.
-  const selected = days.includes(picked) ? picked : today;
-
-  const addEarlier = useCallback(() => {
-    const k = useAppStore.getState().addEarlierDay();
-    if (k) {
-      Haptics.selectionAsync();
-      setSelected(k);
-    }
-  }, []);
+  const cal = useCalOpts();
+  const { date: selected } = useStripDay();
   const [view, setView] = useState<View_>('obligatory');
   const lastToday = useRef(today);
 
@@ -56,20 +46,17 @@ export default function MuhasabahScreen() {
     useCallback(() => {
       if (lastToday.current !== today) {
         lastToday.current = today;
-        setSelected(today);
+        useSelectedDay.getState().select(today);
       }
     }, [today]),
   );
 
   const openList = useCallback(
-    () => router.navigate({ pathname: '/(tabs)/my-list', params: { date: selected, at: String(Date.now()) } }),
+    () => {
+      useSelectedDay.getState().select(selected);
+      router.navigate('/(tabs)/my-list');
+    },
     [router, selected],
-  );
-
-  const { nights } = useStreak();
-  const reviewed = useMemo(
-    () => Object.fromEntries(nights.map((n) => [n.date, n.reviewed])) as Record<DateKey, boolean>,
-    [nights],
   );
 
   return (
@@ -79,16 +66,10 @@ export default function MuhasabahScreen() {
         contentContainerStyle={{ paddingBottom: 130, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader title={t('muhasabah.title')} overline={formatDay(selected)} right={<SavedPill />} />
+        <ScreenHeader title={t('muhasabah.title')} overline={calFormatDay(selected, cal)} right={<SavedPill />} />
         <View style={{ paddingHorizontal: 20, gap: 16 }}>
           <GuideTarget id="muhasabah.dates">
-            <DateStrip
-              days={days}
-              selected={selected}
-              onSelect={setSelected}
-              reviewed={reviewed}
-              onAddEarlier={canAddEarlier ? addEarlier : undefined}
-            />
+            <DaySelector />
           </GuideTarget>
           <Segmented
             variant="underline"

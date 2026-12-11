@@ -85,3 +85,12 @@ export const Bell = (p: IconProps) => (
 export const Calendar = (p: IconProps) => (
   <Base {...p}><Path d="M8 3v4M16 3v4M4 10h16M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" /></Base>
 );
+export const Trash = (p: IconProps) => (
+  <Base {...p}><Path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" /></Base>
+);
+export const Undo = (p: IconProps) => (
+  <Base {...p}><Path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Base>
+);
+export const Pencil = (p: IconProps) => (
+  <Base {...p}><Path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></Base>
+);

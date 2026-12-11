@@ -9,6 +9,8 @@ export type PrayerStatus = 'masjid' | 'alone' | 'missed';
 export type ItemKind = 'zikr' | 'deed';
 export type Category = 'obligatory' | 'extra';
 export type DeedGroup = 'night' | 'quran' | 'charity' | 'other';
+/** How dates are shown: Gregorian, Hijri (Islamic lunar) or Solar Hijri (Shamsi). */
+export type CalendarKind = 'gregorian' | 'hijri' | 'shamsi';
 
 export type Schedule =
   | { type: 'daily' }
@@ -28,6 +30,8 @@ export interface Item {
   category: Category;
   group: DeedGroup;
   timesPerDay: number;
+  /** Optional repeat count shown as a label (e.g. 100 for istighfar). Not counted: one tick = the whole set. */
+  reps?: number;
   schedule: Schedule;
   startDate: DateKey;
   endDate?: DateKey;
@@ -45,6 +49,8 @@ export interface QadaState {
   itemBase: Record<ItemId, number>;
   itemMadeUp: Record<ItemId, number>;
   log: { id: string; at: number; date: DateKey; target: PrayerName | ItemId; delta: 1 | -1 }[];
+  /** Set by "Reset Qada": misses before this day are no longer counted. */
+  countFrom?: DateKey;
 }
 
 export interface Settings {
@@ -57,6 +63,7 @@ export interface Settings {
   arabicSize: 'normal' | 'large';
   weekStartsOn: 0 | 1 | 6;
   hijriOffset: -2 | -1 | 0 | 1 | 2;
+  calendar: CalendarKind;
 }
 
 /** Per-day change to the list: `add` shows an item that its schedule would not; `remove` hides one it would. */
@@ -89,6 +96,8 @@ export interface PersistedState {
    * Absent = no limit (data from before this field; the store fills it in on load).
    */
   startDate?: DateKey;
+  /** The "What will you hold yourself to?" setup still has to be shown (it comes after the guide). */
+  setupPending?: boolean;
 }
 
 export type ZikrPickerCategory = 'morningEvening' | 'afterSalah' | 'beforeSleep' | 'anytime';
@@ -101,6 +110,7 @@ export interface Preset {
   category: Category;
   group: DeedGroup;
   timesPerDay: number;
+  reps?: number;
   schedule: Schedule;
   allowQada: boolean;
   pickerCategory?: ZikrPickerCategory;

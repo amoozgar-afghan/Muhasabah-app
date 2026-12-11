@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 import {
+  clampReps,
   clampTimes,
   initialFormState,
   toFormValues,
@@ -28,6 +29,7 @@ export type ItemFormValues = Pick<
   | 'category'
   | 'group'
   | 'timesPerDay'
+  | 'reps'
   | 'schedule'
   | 'startDate'
   | 'endDate'
@@ -272,6 +274,23 @@ export function ItemForm({
             <Meta>{t('item.timesHint')}</Meta>
           </View>
           <Stepper value={f.timesPerDay} onChange={(n) => patch({ timesPerDay: n })} />
+        </View>
+      ) : null}
+
+      {kind === 'zikr' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <BodyStrong>{t('item.reps')}</BodyStrong>
+            <Meta>{t('item.repsHint')}</Meta>
+          </View>
+          <Input
+            accessibilityLabel={t('item.reps')}
+            keyboardType="number-pad"
+            placeholder={t('item.repsPlaceholder')}
+            value={f.reps > 0 ? String(f.reps) : ''}
+            onChangeText={(v) => patch({ reps: clampReps(parseInt(v.replace(/\D/g, ''), 10) || 0) })}
+            style={{ width: 84, textAlign: 'center' }}
+          />
         </View>
       ) : null}
 

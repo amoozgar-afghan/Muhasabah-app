@@ -48,6 +48,9 @@ export function ItemRow({
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <BodyStrong numberOfLines={1} style={{ flexShrink: 1 }}>{item.title}</BodyStrong>
+          {item.reps && item.reps > 1 ? (
+            <Meta color="brass" style={{ fontFamily: undefined }}>{t('muhasabah.reps', { n: item.reps })}</Meta>
+          ) : null}
           {planned ? <Pill label={t('muhasabah.planned')} variant="planned" /> : null}
         </View>
         {subtitle ? <Meta numberOfLines={1}>{subtitle}</Meta> : null}

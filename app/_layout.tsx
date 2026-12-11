@@ -46,6 +46,7 @@ function Shell() {
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="settings-qada" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="dev-components" />
         <Stack.Screen name="item/[id]" options={SHEET} />

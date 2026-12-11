@@ -59,7 +59,8 @@ export default function OnboardingScreen() {
       updateSettings({ reminderEnabled: granted });
       await syncReminders(useAppStore.getState().settings);
     } finally {
-      router.replace('/(tabs)');
+      if (router.canGoBack()) router.back();
+      else router.replace('/(tabs)');
     }
   };
 

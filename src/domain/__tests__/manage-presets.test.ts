@@ -25,3 +25,22 @@ describe('manage-presets', () => {
     expect(needsScheduleSheet('quran')).toBe(false);
   });
 });
+
+describe('custom library', () => {
+  const { customLibrary } = jest.requireActual('../manage-presets') as typeof import('../manage-presets');
+  const { makeItem } = jest.requireActual('../testUtils') as typeof import('../testUtils');
+  it('keeps own items for re-use, one per title, and knows which are on the list', () => {
+    const items = {
+      a: makeItem({ id: 'a', title: 'My dua', createdAt: 1, deletedAt: 5 }),
+      b: makeItem({ id: 'b', title: 'my dua', createdAt: 2 }),
+      c: makeItem({ id: 'c', title: 'Old one', createdAt: 3, deletedAt: 9 }),
+      p: makeItem({ id: 'p', title: 'Preset', presetId: 'quran', createdAt: 4 }),
+      d: makeItem({ id: 'd', kind: 'deed', title: 'Deed', createdAt: 5 }),
+    };
+    const lib = customLibrary(items, 'zikr');
+    expect(lib.map((x) => [x.item.id, x.added])).toEqual([
+      ['c', false],
+      ['b', true],
+    ]);
+  });
+});

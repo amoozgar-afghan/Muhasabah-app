@@ -12,6 +12,7 @@ export function PresetRow({
   added,
   first,
   onAdd,
+  onRemove,
 }: {
   title: string;
   arabic?: string;
@@ -19,6 +20,8 @@ export function PresetRow({
   added: boolean;
   first?: boolean;
   onAdd(): void;
+  /** When set, the "Added" mark becomes a button that takes the item off the list again. */
+  onRemove?: () => void;
 }) {
   const { colors } = useTheme();
   return (
@@ -38,12 +41,35 @@ export function PresetRow({
         <Meta>{when}</Meta>
       </View>
       {added ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={onRemove ? t('myList.picker.removeA11y', { title }) : t('myList.picker.added')}
+          accessibilityHint={onRemove ? t('myList.picker.removeHint') : undefined}
+          disabled={!onRemove}
+          onPress={onRemove}
+          style={({ pressed }) => ({
+            minHeight: 44,
+            paddingHorizontal: 10,
+            borderRadius: 14,
+            borderWidth: onRemove ? 1 : 0,
+            borderColor: colors.line,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
           <Check size={14} color={colors.masjid} />
           <BodyStrong color="masjid" style={{ fontSize: 12 }}>
             {t('myList.picker.added')}
           </BodyStrong>
-        </View>
+          {onRemove ? (
+            <BodyStrong color="muted" style={{ fontSize: 12 }}>
+              {' · '}
+              {t('myList.picker.remove')}
+            </BodyStrong>
+          ) : null}
+        </Pressable>
       ) : (
         <Pressable
           accessibilityRole="button"

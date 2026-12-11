@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { addDays, isEditable, todayKey } from '../domain/dates';
 import { withDaysReset, withItemOnDays } from '../domain/day-items';
 import { newId } from '../domain/ids';
-import { canAddEarlierDay, earlierStart, inferStartDate } from '../domain/journey';
+import { canAddEarlierDay, canRemoveEarliestDay, earlierStart, inferStartDate, laterStart } from '../domain/journey';
 import { presetById, presetToItem } from '../domain/presets';
 import { itemOwed, prayerOwed } from '../domain/qada';
 import { statusOn } from '../domain/schedule';
@@ -39,6 +39,10 @@ export interface AppState extends PersistedState {
   markInboxRead(at?: number): void;
   /** Move the journey start back one day (at most 6 days before today); returns the new start. */
   addEarlierDay(): DateKey | null;
+  /** Take the first (added) day off again: the start moves forward one day. Returns the new start. */
+  removeEarliestDay(): DateKey | null;
+  /** Welcome "Begin": start the journey today and offer the guide; the preset setup comes after it. */
+  beginJourney(): void;
   completeOnboarding(input: {
     name?: string;
     presetIds: string[];
@@ -57,11 +61,17 @@ export interface AppState extends PersistedState {
   updateItem(id: ItemId, patch: Partial<Omit<Item, 'id' | 'kind' | 'createdAt'>>): void;
   setItemActive(id: ItemId, active: boolean): void;
   deleteItem(id: ItemId): void;
+  /** Put a removed item back on the list (its old marks come back with it). */
+  restoreItem(id: ItemId): void;
   /** Extra (not in 08 §3): set `order` of the given items to their index in `ids`. */
   reorderItems(kind: ItemKind, ids: ItemId[]): void;
   qadaMadeUp(target: QadaTarget): void;
   qadaUndo(target: QadaTarget): void;
   qadaAddBase(target: QadaTarget, n: number): void;
+  /** Edit the number of older (pre-app) missed entries; 0 removes them. */
+  qadaSetBase(target: QadaTarget, n: number): void;
+  /** Start Qada fresh: older entries, make-ups and misses before today are cleared. */
+  resetQada(): void;
   updateSettings(patch: Partial<Settings>): void;
   exportData(): string;
   resetAll(): void;
@@ -86,6 +96,7 @@ function persistedOf(s: PersistedState): PersistedState {
     inboxReadAt: s.inboxReadAt,
     onboardedAt: s.onboardedAt,
     startDate: s.startDate,
+    setupPending: s.setupPending,
   };
 }
 
@@ -126,6 +137,27 @@ export const useAppStore = create<AppState>()(
           return startDate;
         },
 
+        removeEarliestDay: () => {
+          const today = todayKey();
+          const s = get();
+          if (!canRemoveEarliestDay(s, today)) return null;
+          const startDate = laterStart(s, today);
+          save({ startDate });
+          return startDate;
+        },
+
+        beginJourney: () => {
+          const now = Date.now();
+          save({
+            onboarded: true,
+            setupPending: true,
+            guide: 'pending',
+            onboardedAt: now,
+            inboxReadAt: now,
+            startDate: todayKey(),
+          });
+        },
+
         completeOnboarding: ({ name, presetIds, reminderTime }) => {
           const now = Date.now();
           const today = todayKey();
@@ -134,10 +166,21 @@ export const useAppStore = create<AppState>()(
           for (const pid of Array.from(new Set(presetIds))) {
             const p = presetById(pid);
             if (!p) continue;
+            if (Object.values(items).some((i) => i.presetId === pid && !i.deletedAt)) continue;
             const id = newId();
             items[id] = presetToItem(p, today, order++, id, now);
           }
           const trimmed = name?.trim();
+          if (get().setupPending) {
+            // Journey already began (Welcome → guide → this setup): keep start, guide and inbox as they are.
+            save({
+              items,
+              profile: { name: trimmed ? trimmed : undefined },
+              settings: { ...get().settings, reminderTime },
+              setupPending: false,
+            });
+            return;
+          }
           save({
             items,
             profile: { name: trimmed ? trimmed : undefined },
@@ -247,6 +290,14 @@ export const useAppStore = create<AppState>()(
           save({ items: { ...get().items, [id]: { ...cur, deletedAt: Date.now() } } });
         },
 
+        restoreItem: (id) => {
+          const cur = get().items[id];
+          if (!cur || !cur.deletedAt) return;
+          const next: Item = { ...cur, active: true };
+          delete next.deletedAt;
+          save({ items: { ...get().items, [id]: next } });
+        },
+
         reorderItems: (kind, ids) => {
           const items = { ...get().items };
           ids.forEach((id, index) => {
@@ -293,6 +344,30 @@ export const useAppStore = create<AppState>()(
           save({ qada });
         },
 
+        qadaSetBase: (target, n) => {
+          const q = get().qada;
+          const v = Math.max(0, Math.round(n));
+          const qada: QadaState = { ...q, prayerBase: { ...q.prayerBase }, itemBase: { ...q.itemBase } };
+          if (isPrayer(target)) qada.prayerBase[target] = v;
+          else if (v === 0) delete qada.itemBase[target];
+          else qada.itemBase[target] = v;
+          save({ qada });
+        },
+
+        resetQada: () => {
+          const zeros = () => ({ fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 });
+          save({
+            qada: {
+              prayerBase: zeros(),
+              prayerMadeUp: zeros(),
+              itemBase: {},
+              itemMadeUp: {},
+              log: [],
+              countFrom: todayKey(),
+            },
+          });
+        },
+
         updateSettings: (patch) => save({ settings: { ...get().settings, ...patch } }),
 
         exportData: () =>
@@ -313,6 +388,7 @@ export const useAppStore = create<AppState>()(
             ...initialPersisted(),
             onboardedAt: undefined,
             startDate: undefined,
+            setupPending: undefined,
             lastSavedAt: null,
             guideStep: null,
           }),

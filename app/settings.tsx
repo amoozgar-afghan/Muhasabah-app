@@ -11,6 +11,7 @@ import { SettingsRow } from '@/components/SettingsRow';
 import { StarWatermark } from '@/components/StarWatermark';
 import { showToast } from '@/components/Toast';
 import { Meta, Title } from '@/components/Text';
+import { calFormatFull, CALENDARS } from '@/domain/calendar';
 import { formatHijri, toHijri } from '@/domain/hijri';
 import {
   ARABIC_SIZES,
@@ -31,7 +32,10 @@ import { useItems, useSettings, useToday } from '@/store/selectors';
 import { DEFAULT_SETTINGS, useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
-type PickerId = 'lockAfter' | 'theme' | 'arabic' | 'week' | 'hijri';
+type PickerId = 'lockAfter' | 'theme' | 'arabic' | 'week' | 'hijri' | 'calendar';
+
+/** Deeds shown in the main Settings Qada section; the rest are on their own page. */
+const QADA_PREVIEW = 4;
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -130,6 +134,16 @@ export default function SettingsScreen() {
       selected: String(s.weekStartsOn),
       apply: (k) => updateSettings({ weekStartsOn: Number(k) as Settings['weekStartsOn'] }),
     },
+    calendar: {
+      title: t('settings.calendar'),
+      options: CALENDARS.map((c) => ({
+        key: c,
+        label: t(`settings.calendarOptions.${c}`),
+        sub: calFormatFull(today, { calendar: c, hijriOffset: s.hijriOffset }),
+      })),
+      selected: s.calendar ?? 'gregorian',
+      apply: (k) => updateSettings({ calendar: k as Settings['calendar'] }),
+    },
     hijri: {
       title: t('settings.hijri'),
       options: HIJRI_OFFSETS.map((v) => ({
@@ -147,6 +161,17 @@ export default function SettingsScreen() {
   const exportData = () => {
     void saveExport(t('settings.exportTitle'), useAppStore.getState().exportData()).catch(() => undefined);
   };
+
+  const resetQada = () =>
+    confirmAction({
+      title: t('settings.resetQadaTitle'),
+      body: t('settings.resetQadaBody'),
+      confirmText: t('settings.resetQadaDo'),
+      onConfirm: () => {
+        useAppStore.getState().resetQada();
+        showToast(t('settings.resetQadaDone'));
+      },
+    });
 
   const reset = () =>
     confirmAction({
@@ -249,7 +274,7 @@ export default function SettingsScreen() {
           {deeds.length === 0 ? (
             <SettingsRow title={t('settings.noDeeds')} />
           ) : (
-            deeds.map((d) => (
+            deeds.slice(0, QADA_PREVIEW).map((d) => (
               <SettingsRow
                 key={d.id}
                 title={d.title}
@@ -257,10 +282,26 @@ export default function SettingsScreen() {
               />
             ))
           )}
+          {deeds.length > QADA_PREVIEW ? (
+            <SettingsRow
+              title={t('settings.qadaAllDeeds', { n: deeds.length })}
+              sub={t('settings.qadaAllDeedsSub')}
+              value={'›'}
+              onPress={() => router.push('/settings-qada')}
+            />
+          ) : null}
+          <SettingsRow title={t('settings.resetQada')} sub={t('settings.resetQadaSub')} value={'›'} onPress={resetQada} />
         </Section>
 
         <Section title={t('settings.appearance')}>
-          <SettingsRow first title={t('settings.theme')} value={t(`settings.themeOptions.${s.theme}`)} onPress={() => setPicker('theme')} />
+          <SettingsRow
+            first
+            title={t('settings.calendar')}
+            sub={calFormatFull(today, { calendar: s.calendar ?? 'gregorian', hijriOffset: s.hijriOffset })}
+            value={t(`settings.calendarOptions.${s.calendar ?? 'gregorian'}`)}
+            onPress={() => setPicker('calendar')}
+          />
+          <SettingsRow title={t('settings.theme')} value={t(`settings.themeOptions.${s.theme}`)} onPress={() => setPicker('theme')} />
           <SettingsRow title={t('settings.arabicSize')} value={t(`settings.arabicOptions.${s.arabicSize}`)} onPress={() => setPicker('arabic')} />
           <SettingsRow title={t('settings.weekStarts')} value={t(`settings.weekOptions.${s.weekStartsOn}`)} onPress={() => setPicker('week')} />
           <SettingsRow

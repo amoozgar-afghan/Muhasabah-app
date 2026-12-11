@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   arabicSize: 'large',
   weekStartsOn: 6,
   hijriOffset: 0,
+  calendar: 'gregorian',
 };
 
 function emptyQada(): QadaState {

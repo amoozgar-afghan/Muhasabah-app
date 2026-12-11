@@ -10,6 +10,7 @@ type ZRow = [
   x: number,
   pc: ZikrPickerCategory,
   schedule?: Schedule,
+  reps?: number,
 ];
 
 const Z: ZRow[] = [
@@ -30,9 +31,15 @@ const Z: ZRow[] = [
   ['tahlil', 'La ilaha illallah wahdahu', 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', 'E', 1, 'anytime'],
   ['salawat', 'Salawat on the Prophet ﷺ', 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', 'E', 1, 'anytime'],
   ['salawat-friday', 'Salawat on Friday', 'الصَّلَاةُ عَلَى النَّبِيِّ يَوْمَ الْجُمُعَةِ', 'E', 1, 'anytime', { type: 'weekdays', days: [5] }],
+  ['la-ilaha-illallah', 'La ilaha illallah', 'لَا إِلَٰهَ إِلَّا اللَّهُ', 'E', 1, 'anytime'],
+  ['subhanallah-azim', 'SubhanAllahi wa bihamdihi, SubhanAllahil Azim', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', 'E', 1, 'anytime'],
+  ['astaghfirullah-azim', 'Astaghfirullah al-Azim', 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ مِنْ كُلِّ ذَنْبٍ وَأَتُوبُ إِلَيْهِ', 'E', 1, 'anytime', undefined, 100],
+  ['sleep-azkar', 'Azkar before sleep (Adhkar al-Nawm)', 'أَذْكَارُ النَّوْمِ', 'O', 1, 'beforeSleep'],
+  ['ya-hayyu-ya-qayyum', 'Ya Hayyu ya Qayyum', 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ', 'E', 2, 'morningEvening'],
+  ['subhanallah-adada-khalqihi', 'SubhanAllahi wa bihamdihi, adada khalqihi', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ', 'E', 2, 'morningEvening', undefined, 3],
 ];
 
-export const ZIKR_PRESETS: Preset[] = Z.map(([id, title, arabic, cat, x, pc, schedule]) => ({
+export const ZIKR_PRESETS: Preset[] = Z.map(([id, title, arabic, cat, x, pc, schedule, reps]) => ({
   id,
   kind: 'zikr',
   title,
@@ -40,6 +47,7 @@ export const ZIKR_PRESETS: Preset[] = Z.map(([id, title, arabic, cat, x, pc, sch
   category: cat === 'O' ? 'obligatory' : 'extra',
   group: 'other',
   timesPerDay: x,
+  ...(reps ? { reps } : {}),
   schedule: schedule ?? daily,
   allowQada: false,
   pickerCategory: pc,
@@ -123,6 +131,7 @@ export function presetToItem(p: Preset, today: DateKey, order: number, id: ItemI
     category: p.category,
     group: p.group,
     timesPerDay: p.timesPerDay,
+    ...(p.reps ? { reps: p.reps } : {}),
     schedule: p.schedule,
     startDate: today,
     active: true,

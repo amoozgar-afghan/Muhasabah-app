@@ -13,13 +13,13 @@ import { Star } from '@/components/Star';
 import { StarWatermark } from '@/components/StarWatermark';
 import { StatTile } from '@/components/StatTile';
 import { Big, Body, BodyStrong, CardTitle, Meta, Title } from '@/components/Text';
-import { canGoNext, rangeLabel, resolveRange, shiftAnchor } from '@/domain/daily-report';
-import { formatDay } from '@/domain/dates';
+import { canGoNext, canGoPrev, rangeLabel, resolveRange, shiftAnchor } from '@/domain/daily-report';
+import { calFormatDay } from '@/domain/calendar';
 import { daysTracked, FIRST_WEEK_DAYS } from '@/domain/journey';
 import { isReviewed } from '@/domain/progress';
 import { PRAYERS } from '@/domain/types';
 import { t } from '@/i18n/t';
-import { useReport, useToday } from '@/store/selectors';
+import { useCalOpts, useReport, useToday } from '@/store/selectors';
 import { useAppStore } from '@/store/useAppStore';
 import { useReportRange } from '@/store/reportRange';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -31,14 +31,15 @@ export default function ReportScreen() {
   const today = useToday();
   const weekStartsOn = useAppStore((s) => s.settings.weekStartsOn);
   const { mode, anchor, from, to, set } = useReportRange();
-  const range = resolveRange({ mode, anchor, from, to }, today, weekStartsOn);
+  const cal = useCalOpts();
+  const range = resolveRange({ mode, anchor, from, to }, today, weekStartsOn, cal);
   const report = useReport(range.from, range.to);
   const { prayers } = report;
   const arrows = mode !== 'custom';
   const next = canGoNext(range, today);
   const startDate = useAppStore((s) => s.startDate);
   const todayDone = useAppStore((s) => isReviewed(s, today));
-  const prev = !startDate || range.from > startDate;
+  const prev = canGoPrev(range, startDate);
   const dayN = daysTracked({ startDate }, today);
   const showJourney = dayN <= FIRST_WEEK_DAYS && range.from <= today && range.to >= today;
   const beforeStart = report.days.length === 0 && !!startDate;
@@ -118,7 +119,7 @@ export default function ReportScreen() {
               opacity: pressed ? 0.7 : 1,
             })}
           >
-            <BodyStrong>{rangeLabel(mode, range)}</BodyStrong>
+            <BodyStrong>{rangeLabel(mode, range, cal)}</BodyStrong>
           </Pressable>
           {arrows ? (
             <Pressable
@@ -159,7 +160,7 @@ export default function ReportScreen() {
 
         {beforeStart ? (
           <View style={[card, { alignItems: 'flex-start' }]}>
-            <Body color="muted">{t('report.beforeStart', { date: formatDay(startDate) })}</Body>
+            <Body color="muted">{t('report.beforeStart', { date: calFormatDay(startDate, cal) })}</Body>
             <Pressable
               accessibilityRole="button"
               onPress={() => set({ mode: 'week', anchor: startDate })}

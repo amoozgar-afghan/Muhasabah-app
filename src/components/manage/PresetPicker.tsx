@@ -3,7 +3,8 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { presetToItem } from '@/domain/presets';
 import { scheduleSummary } from '@/domain/schedule';
-import { needsScheduleSheet } from '@/domain/manage-presets';
+import { customLibrary, matchesCustom, needsScheduleSheet } from '@/domain/manage-presets';
+import { confirmAction } from '@/platform/confirm';
 import type { Item, ItemKind, Preset } from '@/domain/types';
 import { t } from '@/i18n/t';
 import { useToday } from '@/store/selectors';
@@ -38,6 +39,20 @@ export function PresetPicker({
     return set;
   }, [items]);
   const list = useMemo(() => filter(chip, query), [filter, chip, query]);
+  const own = useMemo(
+    () => (chip === 'all' ? customLibrary(items, kind).filter((c) => matchesCustom(c.item, query)) : []),
+    [items, kind, chip, query],
+  );
+
+  const removeItem = (id: string, title: string) =>
+    confirmAction({
+      title: t('myList.removeTitle', { title }),
+      body: t('myList.removeBody'),
+      confirmText: t('myList.remove'),
+      onConfirm: () => useAppStore.getState().deleteItem(id),
+    });
+  const presetItemId = (presetId: string) =>
+    Object.values(items).find((i) => i.presetId === presetId && !i.deletedAt)?.id;
   const zikr = kind === 'zikr';
 
   const when = (p: Preset) =>
@@ -160,8 +175,29 @@ export function PresetPicker({
         })}
       </ScrollView>
 
+      {own.length > 0 ? (
+        <View>
+          <Meta style={{ fontFamily: undefined, marginBottom: 2 }}>{t('myList.picker.yourOwn')}</Meta>
+          {own.map((c, i) => (
+            <PresetRow
+              key={c.item.id}
+              first={i === 0}
+              title={c.item.title}
+              arabic={c.item.arabic}
+              when={scheduleSummary(c.item)}
+              added={c.added}
+              onAdd={() => useAppStore.getState().restoreItem(c.item.id)}
+              onRemove={() => removeItem(c.item.id, c.item.title)}
+            />
+          ))}
+        </View>
+      ) : null}
+
       <View>
-        {list.length === 0 ? <Body color="muted">{t('myList.picker.none')}</Body> : null}
+        {own.length > 0 && list.length > 0 ? (
+          <Meta style={{ fontFamily: undefined, marginBottom: 2 }}>{t('myList.picker.suggested')}</Meta>
+        ) : null}
+        {list.length === 0 && own.length === 0 ? <Body color="muted">{t('myList.picker.none')}</Body> : null}
         {list.map((p, i) => (
           <PresetRow
             key={p.id}
@@ -171,6 +207,10 @@ export function PresetPicker({
             when={when(p)}
             added={addedIds.has(p.id)}
             onAdd={() => add(p)}
+            onRemove={() => {
+              const id = presetItemId(p.id);
+              if (id) removeItem(id, p.title);
+            }}
           />
         ))}
       </View>

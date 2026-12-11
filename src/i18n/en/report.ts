@@ -39,6 +39,7 @@ export default {
   lastWeek: 'Last week',
   last30: 'Last 30 days',
   thisMonth: 'This month',
+  lastMonth: 'Last month',
   from: 'FROM',
   to: 'TO',
   showReport: 'Show report for {n} days',

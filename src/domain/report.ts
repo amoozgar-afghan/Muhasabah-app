@@ -1,4 +1,5 @@
-import { addDays, diffDays, monthRange, rangeKeys, weekRange } from './dates';
+import { calMonthRange, type CalOpts } from './calendar';
+import { addDays, diffDays, rangeKeys, weekRange } from './dates';
 import { journeyStart } from './journey';
 import { countOn, isFlexible, periodOf, statusOn } from './schedule';
 import { PRAYERS } from './types';
@@ -147,13 +148,14 @@ export function planVsDone(state: PersistedState, k: DateKey): { item: Item; don
   return out;
 }
 
-export type RangePreset = 'thisWeek' | 'lastWeek' | 'last30' | 'thisMonth';
+export type RangePreset = 'thisWeek' | 'lastWeek' | 'last30' | 'thisMonth' | 'lastMonth';
 
 /** Ranges are clamped to today so they can feed a custom range (to <= today). */
 export function presetRange(
   p: RangePreset,
   today: DateKey,
   weekStartsOn: 0 | 1 | 6,
+  cal: CalOpts = { calendar: 'gregorian', hijriOffset: 0 },
 ): { from: DateKey; to: DateKey } {
   const clamp = (r: { from: DateKey; to: DateKey }) => ({ from: r.from, to: r.to > today ? today : r.to });
   switch (p) {
@@ -164,6 +166,8 @@ export function presetRange(
     case 'last30':
       return { from: addDays(today, -29), to: today };
     case 'thisMonth':
-      return clamp(monthRange(today));
+      return clamp(calMonthRange(today, cal));
+    case 'lastMonth':
+      return calMonthRange(addDays(calMonthRange(today, cal).from, -1), cal);
   }
 }

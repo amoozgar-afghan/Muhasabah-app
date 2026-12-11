@@ -238,8 +238,9 @@ export function scheduleSummary(item: Item): string {
   }
   if (item.timesPerDay > 1) {
     const rest = /^(Every|Once)/.test(base) ? base.charAt(0).toLowerCase() + base.slice(1) : base;
-    return t('schedule.timesADay', { n: item.timesPerDay, rest });
+    base = t('schedule.timesADay', { n: item.timesPerDay, rest });
   }
+  if (item.reps && item.reps > 1) base = t('schedule.reps', { base, n: item.reps });
   return base;
 }
 

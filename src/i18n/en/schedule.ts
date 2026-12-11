@@ -5,6 +5,7 @@ export default {
   onceAMonth: 'Once a month',
   onceOn: 'Once · {date}',
   until: '{base} · until {date}',
+  reps: '{base} · {n}× each time',
   hijriDays: '{days} of each Hijri month',
   and: '{a} & {b}',
   range: '{a}–{b}',

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Polygon } from 'react-native-svg';
 import { Arabic, Body, BodyStrong, Meta } from '@/components/Text';
 import { t } from '@/i18n/t';
+import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { STAR_POINTS } from '@/theme/tokens';
 
@@ -102,7 +103,11 @@ export default function WelcomeScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('welcome.cta')}
-          onPress={() => router.replace('/onboarding')}
+          onPress={() => {
+            // Guide first, then "What will you hold yourself to?" (opened by the tabs once the guide closes).
+            useAppStore.getState().beginJourney();
+            router.replace('/(tabs)');
+          }}
           style={{
             minHeight: 56,
             borderRadius: 18,

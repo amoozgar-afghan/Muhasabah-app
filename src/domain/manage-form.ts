@@ -9,6 +9,8 @@ export interface FormState {
   category: Category;
   group: DeedGroup;
   timesPerDay: number;
+  /** Optional repeat count label (0 = none). */
+  reps: number;
   mode: ScheduleMode;
   days: Weekday[];
   onceDate: DateKey;
@@ -32,6 +34,7 @@ export function initialFormState(kind: ItemKind, today: DateKey, initial?: Item)
       category: 'extra',
       group: 'other',
       timesPerDay: 1,
+      reps: 0,
       mode: 'daily',
       days: [],
       onceDate: today,
@@ -49,6 +52,7 @@ export function initialFormState(kind: ItemKind, today: DateKey, initial?: Item)
     category: initial.category,
     group: initial.group,
     timesPerDay: kind === 'deed' ? 1 : initial.timesPerDay,
+    reps: initial.reps ?? 0,
     mode: s.type,
     days: s.type === 'weekdays' ? [...s.days] : [],
     onceDate: s.type === 'once' ? s.date : today,
@@ -62,6 +66,13 @@ export function initialFormState(kind: ItemKind, today: DateKey, initial?: Item)
 export function toggleDay(days: Weekday[], d: Weekday): Weekday[] {
   const next = days.includes(d) ? days.filter((x) => x !== d) : [...days, d];
   return next.sort((a, b) => a - b) as Weekday[];
+}
+
+export const REPS_MAX = 1000;
+
+export function clampReps(n: number): number {
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(REPS_MAX, Math.round(n)));
 }
 
 export function clampTimes(n: number): number {
@@ -113,6 +124,7 @@ export function toFormValues(kind: ItemKind, f: FormState) {
     category: f.category,
     group: f.group,
     timesPerDay: kind === 'deed' ? 1 : clampTimes(f.timesPerDay),
+    reps: kind === 'zikr' && clampReps(f.reps) > 1 ? clampReps(f.reps) : undefined,
     schedule: scheduleOf(f),
     startDate: f.startDate,
     endDate: kind === 'deed' || f.endDate ? f.endDate : undefined,
