@@ -59,7 +59,7 @@ export default function OnboardingScreen() {
       updateSettings({ reminderEnabled: granted });
       await syncReminders(useAppStore.getState().settings);
     } finally {
-      router.replace('/(tabs)/muhasabah');
+      router.replace('/(tabs)');
     }
   };
 

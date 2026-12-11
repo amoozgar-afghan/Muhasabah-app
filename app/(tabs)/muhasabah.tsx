@@ -1,5 +1,6 @@
 import { useRouter, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Card } from '@/components/Card';
@@ -65,7 +66,9 @@ export default function MuhasabahScreen() {
       >
         <ScreenHeader title={t('muhasabah.title')} overline={formatDay(selected)} right={<SavedPill />} />
         <View style={{ paddingHorizontal: 20, gap: 16 }}>
-          <DateStrip days={days} selected={selected} onSelect={setSelected} reviewed={reviewed} />
+          <GuideTarget id="muhasabah.dates">
+            <DateStrip days={days} selected={selected} onSelect={setSelected} reviewed={reviewed} />
+          </GuideTarget>
           <Segmented
             variant="underline"
             value={view}
@@ -116,6 +119,7 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
 
   return (
     <View style={{ gap: 16 }}>
+      <GuideTarget id="muhasabah.prayers">
       <Card style={{ padding: 18 }}>
         {open !== null ? (
           <Pressable
@@ -154,6 +158,7 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
           onClose={() => setOpen(null)}
         />
       </Card>
+      </GuideTarget>
 
       <Card style={{ padding: 18 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>

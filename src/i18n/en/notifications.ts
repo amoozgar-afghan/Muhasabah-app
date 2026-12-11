@@ -1,0 +1,23 @@
+export default {
+  title: 'Notifications',
+  markAllRead: 'Mark all read',
+  today: 'TODAY',
+  earlier: 'EARLIER',
+  unread: 'Unread',
+  empty: 'No reminders yet. Your nightly reminder will show up here too.',
+  footer: 'Reminders live on this phone only.',
+  changeTimes: 'Change reminder times',
+  openMuhasabah: 'Open Muhasabah',
+  openReport: 'See the report',
+  openQada: 'Open Qada',
+  nightly: {
+    title: 'Time for your Muhasabah',
+    bodyMissing: '{prayers} not marked yet.',
+    bodyAll: 'All 5 prayers marked. Take a moment with your azkar and deeds.',
+  },
+  plan: { title: '{title} today', titleMany: '{n} deeds planned for today', body: 'You planned it last night. May Allah make it easy.' },
+  week: { title: 'Your week is ready', body: '{prayed} of {possible} prayers last week. See the report.' },
+  qada: { titleOne: '1 prayer waiting in Qada', title: '{n} prayers waiting in Qada', body: 'Make one up today, little by little.' },
+  streak: { title: '{n} nights in a row', body: 'MashaAllah. Keep the chain going tonight.' },
+  and: '{a} and {b}',
+} as const;

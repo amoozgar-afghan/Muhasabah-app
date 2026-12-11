@@ -29,6 +29,13 @@ export { DEFAULT_SETTINGS, initialPersisted };
 export interface AppState extends PersistedState {
   hasHydrated: boolean;
   lastSavedAt: number | null;
+  /** Coach-mark guide step being shown (0-based), or null. Not persisted. */
+  guideStep: number | null;
+  startGuide(): void;
+  setGuideStep(step: number): void;
+  /** Close the guide (finished, skipped or declined); it is not offered again. */
+  endGuide(): void;
+  markInboxRead(at?: number): void;
   completeOnboarding(input: {
     name?: string;
     presetIds: string[];
@@ -72,6 +79,9 @@ function persistedOf(s: PersistedState): PersistedState {
     dayOverrides: s.dayOverrides,
     qada: s.qada,
     settings: s.settings,
+    guide: s.guide,
+    inboxReadAt: s.inboxReadAt,
+    onboardedAt: s.onboardedAt,
   };
 }
 
@@ -91,6 +101,17 @@ export const useAppStore = create<AppState>()(
         ...initialPersisted(),
         hasHydrated: false,
         lastSavedAt: null,
+        guideStep: null,
+
+        startGuide: () => set({ guideStep: 0 }),
+        setGuideStep: (step) => set({ guideStep: step }),
+        endGuide: () => {
+          set({ guideStep: null });
+          if (get().guide !== 'done') save({ guide: 'done' });
+        },
+        markInboxRead: (at = Date.now()) => {
+          if (at > get().inboxReadAt) save({ inboxReadAt: at });
+        },
 
         completeOnboarding: ({ name, presetIds, reminderTime }) => {
           const now = Date.now();
@@ -109,6 +130,9 @@ export const useAppStore = create<AppState>()(
             profile: { name: trimmed ? trimmed : undefined },
             settings: { ...get().settings, reminderTime },
             onboarded: true,
+            guide: 'pending',
+            onboardedAt: now,
+            inboxReadAt: now,
           });
         },
 
@@ -269,7 +293,7 @@ export const useAppStore = create<AppState>()(
             2,
           ),
 
-        resetAll: () => set({ ...initialPersisted(), lastSavedAt: null }),
+        resetAll: () => set({ ...initialPersisted(), lastSavedAt: null, guideStep: null }),
 
         loadDemoData: () => save({ ...buildDemoState(todayKey()) }),
       };

@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Card } from '@/components/Card';
@@ -126,6 +127,7 @@ export default function MyListScreen() {
           ) : null}
         </View>
 
+        <GuideTarget id="myList.add">
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push(kind === 'zikr' ? '/add/zikr' : '/add/deed')}
@@ -144,6 +146,7 @@ export default function MyListScreen() {
             {t(kind === 'zikr' ? 'myList.addZikr' : 'myList.addDeed')}
           </BodyStrong>
         </Pressable>
+        </GuideTarget>
 
         {items.length === 0 ? (
           <Meta style={{ textAlign: 'center', paddingVertical: 12 }}>

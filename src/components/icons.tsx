@@ -76,3 +76,12 @@ export const Lock = (p: IconProps) => (
     <Path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
   </Base>
 );
+export const Bell = (p: IconProps) => (
+  <Base {...p} sw={1.8}>
+    <Path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
+    <Path d="M10 20a2 2 0 0 0 4 0" />
+  </Base>
+);
+export const Calendar = (p: IconProps) => (
+  <Base {...p}><Path d="M8 3v4M16 3v4M4 10h16M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" /></Base>
+);

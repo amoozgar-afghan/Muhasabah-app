@@ -1,5 +1,8 @@
 export default {
   title: 'Settings',
+  guide: 'App guide',
+  guideSub: 'Replay the quick tour',
+  guideReplay: 'Replay',
   back: 'Back',
   reminders: 'REMINDERS',
   nightly: 'Nightly Muhasabah',

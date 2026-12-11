@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ComponentProps } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNotificationDeepLink } from '@/features/reminders/reminderService';
+import { GuideOverlay } from '@/features/guide/GuideOverlay';
 import { LockGate } from '@/features/lock/LockGate';
 import { ToastHost } from '@/components/Toast';
 import { fontMap } from '@/theme/fonts';
@@ -38,9 +39,11 @@ function Shell() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="notifications" />
         <Stack.Screen name="dev-components" />
         <Stack.Screen name="item/[id]" options={SHEET} />
         <Stack.Screen name="add/zikr" options={SHEET} />
@@ -50,6 +53,7 @@ function Shell() {
         <Stack.Screen name="report-range" options={SHEET} />
         <Stack.Screen name="qada-add" options={SHEET} />
       </Stack>
+      <GuideOverlay />
       <ToastHost />
     </>
   );

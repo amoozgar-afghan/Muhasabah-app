@@ -29,6 +29,8 @@ export function initialPersisted(): PersistedState {
     dayOverrides: {},
     qada: emptyQada(),
     settings: { ...DEFAULT_SETTINGS, reminderTime: { ...DEFAULT_SETTINGS.reminderTime } },
+    guide: 'done',
+    inboxReadAt: 0,
   };
 }
 

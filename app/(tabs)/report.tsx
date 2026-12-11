@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { HeaderActions } from '@/components/HeaderActions';
@@ -67,6 +68,7 @@ export default function ReportScreen() {
           <Title accessibilityRole="header" style={{ flex: 1 }} numberOfLines={1}>{t('tabs.report')}</Title>
           <HeaderActions />
         </View>
+        <GuideTarget id="report.range" style={{ gap: 16 }}>
         <Segmented
           variant="pill"
           value={mode}
@@ -120,8 +122,10 @@ export default function ReportScreen() {
             </Pressable>
           ) : null}
         </View>
+        </GuideTarget>
 
         <View style={card}>
+          <GuideTarget id="report.bar" style={{ gap: 14 }}>
           {heading(t('report.prayers'))}
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
             <Big style={{ fontSize: 50, lineHeight: 54 }}>{prayers.prayed}</Big>
@@ -136,6 +140,7 @@ export default function ReportScreen() {
               </>
             ) : null}
           </View>
+          </GuideTarget>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <StatTile status="masjid" count={prayers.masjid} pct={prayers.pct.masjid} />
             <StatTile status="alone" count={prayers.alone} pct={prayers.pct.alone} />

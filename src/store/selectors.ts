@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import { addDays, fromKey, todayKey } from '../domain/dates';
+import { buildInbox, unreadCount } from '../domain/inbox';
 import { dayProgress } from '../domain/progress';
 import { qadaSummary } from '../domain/qada';
 import { buildReport } from '../domain/report';
@@ -20,9 +21,26 @@ function usePersistedSlices(): PersistedState {
   const settings = useAppStore((s) => s.settings);
   const onboarded = useAppStore((s) => s.onboarded);
   const profile = useAppStore((s) => s.profile);
+  const guide = useAppStore((s) => s.guide);
+  const inboxReadAt = useAppStore((s) => s.inboxReadAt);
+  const onboardedAt = useAppStore((s) => s.onboardedAt);
   return useMemo(
-    () => ({ schemaVersion: 1, onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings }),
-    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings],
+    () => ({
+      schemaVersion: 1,
+      onboarded,
+      profile,
+      items,
+      prayers,
+      itemLogs,
+      plans,
+      dayOverrides,
+      qada,
+      settings,
+      guide,
+      inboxReadAt,
+      onboardedAt,
+    }),
+    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings, guide, inboxReadAt, onboardedAt],
   );
 }
 
@@ -101,4 +119,28 @@ export function useItems(kind: ItemKind) {
 
 export function useSettings(): Settings {
   return useAppStore((s) => s.settings);
+}
+
+/**
+ * The notifications list (local reminders, derived) and how many are unread.
+ * Recomputed when state changes, the app comes to the foreground, or each minute while mounted.
+ */
+export function useInbox() {
+  const state = usePersistedSlices();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const sub = RNAppState.addEventListener('change', (st) => {
+      if (st === 'active') tick();
+    });
+    const timer = setInterval(tick, 60_000);
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+    };
+  }, []);
+  return useMemo(() => {
+    const entries = buildInbox(state, new Date(now));
+    return { entries, unread: unreadCount(entries, state.inboxReadAt), now };
+  }, [state, now]);
 }

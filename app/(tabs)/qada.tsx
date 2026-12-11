@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Bar } from '@/components/Bar';
 import { Card } from '@/components/Card';
@@ -40,6 +41,7 @@ export default function QadaScreen() {
           </Card>
         ) : null}
 
+        <GuideTarget id="qada.prayers">
         <Card style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <View accessible accessibilityLabel={t('qada.ringLabel', { done: prayers.madeUp, total: prayers.totalEver })}>
@@ -70,6 +72,7 @@ export default function QadaScreen() {
             ))}
           </View>
         </Card>
+        </GuideTarget>
 
         {shownItems.length > 0 ? (
           <>

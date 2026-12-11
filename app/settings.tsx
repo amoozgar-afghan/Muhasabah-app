@@ -21,6 +21,7 @@ import {
   WEEK_STARTS,
 } from '@/domain/manage-settings';
 import type { Settings } from '@/domain/types';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { enableLock } from '@/features/lock/lockService';
 import { ensurePermission, scheduleTestReminder, syncReminders } from '@/features/reminders/reminderService';
 import { t } from '@/i18n/t';
@@ -160,7 +161,7 @@ export default function SettingsScreen() {
               onPress: async () => {
                 useAppStore.getState().resetAll();
                 await syncReminders(DEFAULT_SETTINGS);
-                router.replace('/onboarding');
+                router.replace('/welcome');
               },
             },
           ]),
@@ -188,6 +189,7 @@ export default function SettingsScreen() {
           </Title>
         </View>
 
+        <GuideTarget id="settings.top" style={{ gap: 18 }}>
         <Section title={t('settings.reminders')}>
           <SettingsRow
             first
@@ -232,6 +234,7 @@ export default function SettingsScreen() {
             onPress={() => setPicker('lockAfter')}
           />
         </Section>
+        </GuideTarget>
 
         <Section title={t('settings.qada')} note={t('settings.qadaNote')}>
           <SettingsRow first title={t('settings.qadaPrayers')} trailingText={t('settings.always')} />
@@ -289,7 +292,14 @@ export default function SettingsScreen() {
         ) : null}
 
         <Section title={t('settings.about')}>
-          <SettingsRow first title={t('settings.version')} trailingText={Constants.expoConfig?.version ?? '1.0.0'} />
+          <SettingsRow
+            first
+            title={t('settings.guide')}
+            sub={t('settings.guideSub')}
+            value={t('settings.guideReplay')}
+            onPress={() => useAppStore.getState().startGuide()}
+          />
+          <SettingsRow title={t('settings.version')} trailingText={Constants.expoConfig?.version ?? '1.0.0'} />
           <View style={{ paddingVertical: 14 }}>
             <Meta style={{ lineHeight: 19, fontStyle: 'italic' }}>{t('settings.hadith')}</Meta>
           </View>

@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { HeaderActions } from '@/components/HeaderActions';
+import { GuideOffer } from '@/features/guide/GuideOffer';
 import { PlanVsDoneCard } from '@/components/PlanVsDoneCard';
 import { StarWatermark } from '@/components/StarWatermark';
 import { StreakCard } from '@/components/StreakCard';
@@ -68,6 +69,7 @@ export default function HomeScreen() {
         <WeekPrayerGrid week={model.week} onReport={() => router.navigate('/(tabs)/report')} />
         <PlanVsDoneCard plan={model.plan} />
       </ScrollView>
+      <GuideOffer />
     </View>
   );
 }

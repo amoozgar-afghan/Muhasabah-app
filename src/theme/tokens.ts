@@ -5,6 +5,8 @@ export type Palette = {
   masjid: string; alone: string; missed: string; extraTag: string;
   empty: string; emptyCell: string; uncheck: string; qadaTrack: string;
   popover: string; onPopover: string;
+  /** Dim layer behind sheets and the guide spotlight. */
+  scrim: string;
 };
 
 export const dark: Palette = {
@@ -15,6 +17,7 @@ export const dark: Palette = {
   masjid: '#3FCB8E', alone: '#5BA8F0', missed: '#EE6A5F', extraTag: '#8CC4F5',
   empty: '#2F514A', emptyCell: '#2A4A43', uncheck: '#5F7F76', qadaTrack: '#3A2A27',
   popover: '#F3EEE3', onPopover: '#13241F',
+  scrim: 'rgba(4,14,12,0.80)',
 };
 
 export const light: Palette = {
@@ -25,6 +28,7 @@ export const light: Palette = {
   masjid: '#1F9D67', alone: '#2F7BC4', missed: '#D2473B', extraTag: '#2F7BC4',
   empty: '#D9D2C2', emptyCell: '#E6DFCF', uncheck: '#9AA9A3', qadaTrack: '#F2D9D5',
   popover: '#13241F', onPopover: '#F3EEE3',
+  scrim: 'rgba(14,36,32,0.62)',
 };
 
 export const radius = { card: 24, sheet: 28, popover: 18, option: 13, input: 14, pill: 999, nav: 26 } as const;

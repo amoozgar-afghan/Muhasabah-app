@@ -1,3 +1,4 @@
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import type { CtaState } from '@/domain/daily-home';
@@ -59,6 +60,7 @@ export function StreakCard({
           </View>
         ))}
       </View>
+      <GuideTarget id="home.cta" style={{ alignSelf: 'stretch' }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -78,6 +80,7 @@ export function StreakCard({
         <BodyStrong color="onBrass" style={{ fontSize: 15 }}>{label}</BodyStrong>
         {cta === 'done' ? <Check size={16} color={colors.onBrass} /> : null}
       </Pressable>
+      </GuideTarget>
     </View>
   );
 }

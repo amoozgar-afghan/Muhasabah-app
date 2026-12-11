@@ -77,6 +77,12 @@ export interface PersistedState {
   dayOverrides: Record<DateKey, DayOverride>;
   qada: QadaState;
   settings: Settings;
+  /** First-run guide: 'pending' after onboarding until the person starts or declines it. */
+  guide: 'pending' | 'done';
+  /** Notifications screen: entries at or before this time count as read (ms). */
+  inboxReadAt: number;
+  /** When onboarding finished (ms); the notifications list starts here. */
+  onboardedAt?: number;
 }
 
 export type ZikrPickerCategory = 'morningEvening' | 'afterSalah' | 'beforeSleep' | 'anytime';
