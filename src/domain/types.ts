@@ -98,6 +98,15 @@ export interface PersistedState {
   startDate?: DateKey;
   /** The "What will you hold yourself to?" setup still has to be shown (it comes after the guide). */
   setupPending?: boolean;
+  /** Free-text nightly reflection per day ("what went well, what to improve"). */
+  reflections: Record<DateKey, string>;
+  /**
+   * Set while sample data is shown: the person's own data from before "Explore with sample data".
+   * "Remove sample data" puts it back.
+   */
+  sampleBackup?: Omit<PersistedState, 'sampleBackup'>;
+  /** Web preview: the "lock and reminders are in the phone app" notice was closed. */
+  webNoticeDismissed?: boolean;
 }
 
 export type ZikrPickerCategory = 'morningEvening' | 'afterSalah' | 'beforeSleep' | 'anytime';

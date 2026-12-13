@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { GuideTarget } from '@/features/guide/GuideTarget';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { HeaderActions } from '@/components/HeaderActions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,6 +66,14 @@ export default function ReportScreen() {
     .map((p) => `${t(`prayers.${p}`)} ${prayers.missedBy[p]}`)
     .join(' · ');
   const total = prayers.masjid + prayers.alone + prayers.missed;
+  const reflections = useAppStore((s) => s.reflections);
+  const notes = useMemo(
+    () =>
+      Object.entries(reflections)
+        .filter(([d]) => d >= report.from && d <= report.to)
+        .sort(([a], [b]) => (a < b ? 1 : -1)),
+    [reflections, report.from, report.to],
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -238,7 +246,17 @@ export default function ReportScreen() {
           {report.azkar.length === 0 ? (
             <Meta>{t('report.noAzkar')}</Meta>
           ) : (
-            report.azkar.map((row) => <AzkarStrip key={row.item.id} row={row} />)
+            report.azkar.map((row) => (
+              <Pressable
+                key={row.item.id}
+                accessibilityRole="link"
+                accessibilityHint={t('history.open')}
+                onPress={() => router.push({ pathname: '/history/[id]', params: { id: row.item.id } })}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <AzkarStrip row={row} />
+              </Pressable>
+            ))
           )}
         </View>
 
@@ -248,21 +266,38 @@ export default function ReportScreen() {
             <Meta>{t('report.noDeeds')}</Meta>
           ) : (
             report.deeds.map((d) => (
-              <View
+              <Pressable
                 key={d.item.id}
-                accessible
+                accessibilityRole="link"
                 accessibilityLabel={t('report.deedAria', { title: d.item.title, done: d.done, target: d.target })}
-                style={{ gap: 6 }}
+                accessibilityHint={t('history.open')}
+                onPress={() => router.push({ pathname: '/history/[id]', params: { id: d.item.id } })}
+                style={({ pressed }) => ({ gap: 6, opacity: pressed ? 0.6 : 1 })}
               >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                   <Body style={{ flex: 1 }} numberOfLines={1}>{d.item.title}</Body>
                   <BodyStrong>{`${d.done} / ${d.target}`}</BodyStrong>
                 </View>
                 <Bar value={d.done} max={d.target} height={7} trackColor="cardInner" />
-              </View>
+              </Pressable>
             ))
           )}
         </View>
+
+        {notes.length > 0 ? (
+          <View style={card}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              {heading(t('report.reflections'))}
+              <Meta>{notes.length === 1 ? t('report.reflectionsOne') : t('report.reflectionsCount', { n: notes.length })}</Meta>
+            </View>
+            {notes.map(([d, text]) => (
+              <View key={d} style={{ gap: 4, borderStartWidth: 2, borderStartColor: colors.brass + '80', paddingStart: 12 }}>
+                <Meta>{calFormatDay(d, cal)}</Meta>
+                <Body style={{ lineHeight: 21 }}>{text}</Body>
+              </View>
+            ))}
+          </View>
+        ) : null}
         </>
         )}
       </ScrollView>

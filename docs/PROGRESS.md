@@ -83,3 +83,12 @@ _(T## — what was done, deviations, follow-ups)_
 - Report: `buildReport` clamps to the start and returns `preStart` (faded dashed columns in a week view); a range fully before the start shows an empty card with "Show my first week"; the previous arrow stops at the start. "Day N of your journey" badge (✓ when tonight is reviewed) for the first 7 days.
 - Home: "Your first week" title for the first 7 days; pre-start days and nights faded. First finished Muhasabah: special toast + "First day complete" card on Muhasabah.
 - Fix: `resetAll` now clears optional keys (`onboardedAt`, `startDate`); Zustand `set` merges, so they used to survive a reset.
+
+## Complete-UX pass (13 Dec, architect)
+- **Sample data** (Welcome "Explore with sample data first", Settings › Data, Home banner): `loadSampleData` keeps the person's own data in persisted `sampleBackup` and shows the 28-day demo; the same row/banner becomes "Remove sample data", which restores the snapshot (settings and name stay as they are). From Welcome the guide is offered, and removing goes back to Welcome. Replaces the `__DEV__`-only demo rows and Home long-press.
+- **Reflection**: free-text note per day at the bottom of Muhasabah › Obligatory, autosaved (500 ms debounce, flush on blur). Persisted `reflections` (defaults to `{}` on load); listed in Report for the range; in export.
+- **Restore from backup** (Settings › Data › `/restore` sheet): paste the exported text (web can also choose the downloaded file). `src/store/backup.ts` `parseBackup` validates; `importData` replaces everything.
+- **Item history** (`/history/[id]`): from the edit sheet ("See history") and from Report rows. Last 30 days and since-start done/due, days done, last done, 6-week star grid. `src/domain/item-history.ts`.
+- **Jumu'ah**: Dhuhr on Fridays is labelled Jumu'ah in Muhasabah (`src/domain/prayer-label.ts`).
+- **Web preview notice** on Home (web only, closable): lock and reminders work in the Android app; link in `src/platform/links.ts` (`ANDROID_APP_URL`, points to GitHub Releases: upload the APK there or change it).
+- Empty azkar in Muhasabah shows an "Open My List" button (was a dev-only sample button). Dev lock pill removed (T18).

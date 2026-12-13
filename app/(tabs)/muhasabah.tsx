@@ -1,8 +1,8 @@
 import { useRouter, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { GuideTarget } from '@/features/guide/GuideTarget';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { DaySelector, useStripDay } from '@/components/DateStrip';
 import { ItemRow } from '@/components/ItemRow';
@@ -92,10 +92,10 @@ export default function MuhasabahScreen() {
 }
 
 function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): void }) {
+  const { colors } = useTheme();
   const prayers = useAppStore((s) => s.prayers[date]);
   const setPrayer = useAppStore((s) => s.setPrayer);
   const tapItem = useAppStore((s) => s.tapItem);
-  const addPreset = useAppStore((s) => s.addPreset);
   const [open, setOpen] = useState<number | null>(null);
 
   const azkar = useDueItems(date, { kind: 'zikr', category: 'obligatory' });
@@ -146,6 +146,7 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
             <View key={p} style={{ flex: 1 }}>
               <PrayerStar
                 prayer={p}
+                date={date}
                 status={prayers?.[p] ?? null}
                 selected={open === i}
                 onPress={() => {
@@ -184,16 +185,22 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
         ) : (
           azkar.map((e) => <ItemRow key={e.item.id} item={e.item} status={e.status} onPress={() => tap(e)} />)
         )}
-        {__DEV__ && azkar.length === 0 ? (
+        {azkar.length === 0 ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => {
-              addPreset('morning-azkar');
-              addPreset('ayat-kursi-salah');
-            }}
-            style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}
+            onPress={onEditList}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              alignSelf: 'flex-start',
+              paddingHorizontal: 18,
+              marginTop: 6,
+              borderRadius: 999,
+              backgroundColor: colors.brass,
+              justifyContent: 'center',
+              opacity: pressed ? 0.7 : 1,
+            })}
           >
-            <BodyStrong color="brass">{t('muhasabah.addSampleAzkar')}</BodyStrong>
+            <BodyStrong color="onBrass">{t('muhasabah.openMyList')}</BodyStrong>
           </Pressable>
         ) : null}
       </Card>
@@ -218,8 +225,78 @@ function ObligatoryView({ date, onEditList }: { date: DateKey; onEditList(): voi
         </Card>
       ) : null}
 
+      <ReflectionCard date={date} />
+
       <Meta style={{ textAlign: 'center', lineHeight: 18 }}>{t('muhasabah.footer')}</Meta>
     </View>
+  );
+}
+
+/** Free-text nightly reflection for the day. Autosaves while typing (no Save button). */
+function ReflectionCard({ date }: { date: DateKey }) {
+  const { colors, fonts } = useTheme();
+  const cal = useCalOpts();
+  const saved = useAppStore((s) => s.reflections[date] ?? '');
+  const [text, setText] = useState(saved);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shownFor = useRef(date);
+
+  // Another day picked (or data replaced): show that day's text.
+  useEffect(() => {
+    if (shownFor.current !== date || timer.current === null) {
+      shownFor.current = date;
+      setText(saved);
+    }
+  }, [date, saved]);
+
+  const flush = useCallback((value: string, day: DateKey) => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    useAppStore.getState().setReflection(day, value);
+  }, []);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const onChange = (v: string) => {
+    setText(v);
+    if (timer.current) clearTimeout(timer.current);
+    const day = date;
+    timer.current = setTimeout(() => flush(v, day), 500);
+  };
+
+  return (
+    <Card style={{ padding: 18, gap: 10 }}>
+      <View style={{ gap: 2 }}>
+        <CardTitle>{t('muhasabah.reflectionTitle')}</CardTitle>
+        <Meta style={{ lineHeight: 18 }}>{t('muhasabah.reflectionSub')}</Meta>
+      </View>
+      <TextInput
+        value={text}
+        onChangeText={onChange}
+        onBlur={() => timer.current && flush(text, date)}
+        multiline
+        maxLength={2000}
+        placeholder={t('muhasabah.reflectionPlaceholder')}
+        placeholderTextColor={colors.muted}
+        accessibilityLabel={t('muhasabah.reflectionAria', { day: calFormatDay(date, cal) })}
+        textAlignVertical="top"
+        style={{
+          minHeight: 96,
+          borderRadius: 14,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: colors.bg,
+          color: colors.text,
+          padding: 12,
+          fontFamily: fonts.body,
+          fontSize: 14.5,
+          lineHeight: 21,
+        }}
+      />
+      <Meta style={{ fontSize: 11 }}>{t('muhasabah.reflectionPrivate')}</Meta>
+    </Card>
   );
 }
 

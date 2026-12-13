@@ -24,6 +24,7 @@ import {
 import type { Settings } from '@/domain/types';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { enableLock, LOCK_SUPPORTED } from '@/features/lock/lockService';
+import { useSampleData } from '@/features/sample/useSampleData';
 import { ensurePermission, REMINDERS_SUPPORTED, scheduleTestReminder, syncReminders } from '@/features/reminders/reminderService';
 import { confirmAction, notify } from '@/platform/confirm';
 import { saveExport } from '@/platform/saveExport';
@@ -57,6 +58,7 @@ export default function SettingsScreen() {
   const updateItem = useAppStore((st) => st.updateItem);
   const [picker, setPicker] = useState<PickerId | null>(null);
   const [iosTime, setIosTime] = useState(false);
+  const sample = useSampleData();
 
   const apply = async (patch: Partial<Settings>) => {
     updateSettings(patch);
@@ -313,7 +315,15 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title={t('settings.data')}>
-          <SettingsRow first title={t('settings.export')} sub={t('settings.exportSub')} onPress={exportData} value={'›'} />
+          <SettingsRow
+            first
+            title={sample.active ? t('settings.sampleRemove') : t('settings.sampleLoad')}
+            sub={sample.active ? t('settings.sampleRemoveSub') : t('settings.sampleLoadSub')}
+            onPress={sample.toggle}
+            value={'›'}
+          />
+          <SettingsRow title={t('settings.export')} sub={t('settings.exportSub')} onPress={exportData} value={'›'} />
+          <SettingsRow title={t('settings.restore')} sub={t('settings.restoreSub')} onPress={() => router.push('/restore')} value={'›'} />
           <SettingsRow title={t('settings.reset')} sub={t('settings.resetSub')} onPress={reset} value={'›'} />
         </Section>
 
@@ -321,15 +331,6 @@ export default function SettingsScreen() {
           <Section title={t('settings.dev')}>
             <SettingsRow
               first
-              title={t('settings.loadDemo')}
-              sub={t('settings.loadDemoSub')}
-              value={'›'}
-              onPress={() => {
-                useAppStore.getState().loadDemoData();
-                showToast(t('settings.loadDemo'));
-              }}
-            />
-            <SettingsRow
               title={t('settings.testReminder')}
               sub={t('settings.testReminderSub')}
               value={'›'}

@@ -7,6 +7,7 @@ import { dayProgress } from '../domain/progress';
 import { qadaSummary } from '../domain/qada';
 import { buildReport } from '../domain/report';
 import { dueItemsOn } from '../domain/schedule';
+import { buildItemHistory } from '../domain/item-history';
 import { currentStreak, last7Nights } from '../domain/streak';
 import type { Category, DateKey, ItemKind, PersistedState, Settings } from '../domain/types';
 import { useAppStore } from './useAppStore';
@@ -26,6 +27,7 @@ function usePersistedSlices(): PersistedState {
   const inboxReadAt = useAppStore((s) => s.inboxReadAt);
   const onboardedAt = useAppStore((s) => s.onboardedAt);
   const startDate = useAppStore((s) => s.startDate);
+  const reflections = useAppStore((s) => s.reflections);
   return useMemo(
     () => ({
       schemaVersion: 1,
@@ -42,8 +44,9 @@ function usePersistedSlices(): PersistedState {
       inboxReadAt,
       onboardedAt,
       startDate,
+      reflections,
     }),
-    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings, guide, inboxReadAt, onboardedAt, startDate],
+    [onboarded, profile, items, prayers, itemLogs, plans, dayOverrides, qada, settings, guide, inboxReadAt, onboardedAt, startDate, reflections],
   );
 }
 
@@ -100,6 +103,16 @@ export function useReport(from: DateKey, to: DateKey) {
   return useMemo(
     () => buildReport(state, from, to, today, state.settings.weekStartsOn),
     [state, from, to, today],
+  );
+}
+
+export function useItemHistory(id: string) {
+  const state = usePersistedSlices();
+  const today = useToday();
+  const item = state.items[id];
+  return useMemo(
+    () => (item && !item.deletedAt ? buildItemHistory(state, item, today, state.settings.weekStartsOn) : null),
+    [state, item, today],
   );
 }
 

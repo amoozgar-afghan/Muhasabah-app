@@ -173,5 +173,14 @@ export function buildDemoState(today: DateKey): PersistedState {
   state.qada.prayerBase.fajr = 30;
   state.qada.itemBase[idOf('fasting')] = 6;
 
+  // a few nightly reflections (added last so the random sequence above stays the same)
+  const notes: [number, string][] = [
+    [1, 'Prayed Fajr at the masjid after a week of praying it late. Sleeping earlier helped. Keep the phone out of the bedroom.'],
+    [2, 'Was short with my brother at dinner. Apologise tomorrow and visit our parents together on Friday.'],
+    [4, 'Missed Tahajjud. Plan: wudu before bed and set the alarm 30 minutes before Fajr.'],
+    [6, 'Good day: read Al-Kahf and gave charity on the way to work. Alhamdulillah.'],
+  ];
+  for (const [back, text] of notes) state.reflections[addDays(today, -back)] = text;
+
   return state;
 }
