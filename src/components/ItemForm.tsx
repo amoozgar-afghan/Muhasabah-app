@@ -170,11 +170,14 @@ export function ItemForm({
   initial,
   onSubmit,
   onDelete,
+  onHistory,
 }: {
   kind: ItemKind;
   initial?: Item;
   onSubmit(values: ItemFormValues): void;
   onDelete?(): void;
+  /** Editing: link to the item's history page. */
+  onHistory?(): void;
 }) {
   const { colors } = useTheme();
   const today = useToday();
@@ -227,6 +230,25 @@ export function ItemForm({
         </Pressable>
       }
     >
+      {onHistory ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t('history.openAria', { title: initial?.title ?? '' })}
+          onPress={onHistory}
+          style={{
+            minHeight: 44,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 14,
+            borderRadius: 14,
+            backgroundColor: colors.card,
+          }}
+        >
+          <BodyStrong color="brass">{t('history.open')}</BodyStrong>
+          <BodyStrong color="brass">›</BodyStrong>
+        </Pressable>
+      ) : null}
       <Field label={t('item.name')}>
         <Input
           value={f.title}

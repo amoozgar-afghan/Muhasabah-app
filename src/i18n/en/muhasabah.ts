@@ -55,4 +55,9 @@ export default {
   noExtras: 'No extras yet. Add good deeds in My List.',
   openMyList: 'Open My List',
   dayStrip: 'Day',
+  reflectionTitle: 'Reflection',
+  reflectionSub: 'What went well? What will you do better tomorrow?',
+  reflectionPlaceholder: 'Write a few honest lines for yourself…',
+  reflectionAria: 'Reflection for {day}',
+  reflectionPrivate: 'Private. It stays on this device.',
 } as const;

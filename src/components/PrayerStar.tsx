@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import type { PrayerName, PrayerStatus } from '@/domain/types';
+import { prayerLabelKey } from '@/domain/prayer-label';
+import type { DateKey, PrayerName, PrayerStatus } from '@/domain/types';
 import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Mosque, Person, X } from './icons';
@@ -12,14 +13,17 @@ export function PrayerStar({
   status,
   onPress,
   selected,
+  date,
 }: {
   prayer: PrayerName;
+  /** The day shown: Dhuhr on a Friday is labelled Jumu'ah. */
+  date?: DateKey;
   status: PrayerStatus | null;
   onPress(): void;
   selected: boolean;
 }) {
   const { colors } = useTheme();
-  const name = t(`prayers.${prayer}`);
+  const name = t(`prayers.${prayerLabelKey(prayer, date)}`);
   const statusLabel = status ? t(`status.${status}`) : t('muhasabah.tap');
   const color = status ? colors[status] : colors.muted;
   const ring = selected ? { borderWidth: 4, borderColor: colors.brass + '80' } : null;

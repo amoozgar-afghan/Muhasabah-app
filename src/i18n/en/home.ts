@@ -28,5 +28,11 @@ export default {
   planTitle: 'Plan vs done',
   planCount: '{done} of {total}',
   planEmpty: 'Plan tomorrow tonight in Muhasabah, then Extra.',
+  sampleBanner: "You're exploring sample data.",
+  sampleRemove: 'Remove sample data',
+  webTitle: 'This is the web preview',
+  webBody: 'App lock (fingerprint or PIN) and the nightly reminder work in the Android app. Your data here stays in this browser.',
+  webGetApp: 'Get the Android app',
+  webClose: 'Close notice',
   dayAria: '{day}: {marked} of 5 prayers marked',
 } as const;

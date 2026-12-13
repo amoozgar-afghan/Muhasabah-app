@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { addDays, isEditable, todayKey } from '../domain/dates';
+import { addDays, fromKey, isEditable, todayKey } from '../domain/dates';
 import { withDaysReset, withItemOnDays } from '../domain/day-items';
 import { newId } from '../domain/ids';
 import { canAddEarlierDay, canRemoveEarliestDay, earlierStart, inferStartDate, laterStart } from '../domain/journey';
@@ -73,9 +73,18 @@ export interface AppState extends PersistedState {
   /** Start Qada fresh: older entries, make-ups and misses before today are cleared. */
   resetQada(): void;
   updateSettings(patch: Partial<Settings>): void;
+  /** Save the nightly reflection for a day (empty text removes it). */
+  setReflection(date: DateKey, text: string): void;
   exportData(): string;
+  /** Replace everything with a parsed backup (see `parseBackup`). Settings come from the backup. */
+  importData(data: PersistedState): void;
   resetAll(): void;
   loadDemoData(): void;
+  /** "Explore with sample data": keep the person's own data aside and show 4 weeks of sample data. */
+  loadSampleData(): void;
+  /** Throw the sample data away and bring the person's own data back. */
+  removeSampleData(): void;
+  dismissWebNotice(): void;
 }
 
 const isPrayer = (t: string): t is PrayerName => (PRAYERS as readonly string[]).includes(t);
@@ -97,7 +106,16 @@ function persistedOf(s: PersistedState): PersistedState {
     onboardedAt: s.onboardedAt,
     startDate: s.startDate,
     setupPending: s.setupPending,
+    reflections: s.reflections,
+    sampleBackup: s.sampleBackup,
+    webNoticeDismissed: s.webNoticeDismissed,
   };
+}
+
+/** The person's own data, without the sample-data snapshot. */
+function ownDataOf(s: PersistedState): Omit<PersistedState, 'sampleBackup'> {
+  const { sampleBackup: _drop, ...rest } = persistedOf(s);
+  return rest;
 }
 
 function nextOrder(items: Record<ItemId, Item>): number {
@@ -370,10 +388,79 @@ export const useAppStore = create<AppState>()(
 
         updateSettings: (patch) => save({ settings: { ...get().settings, ...patch } }),
 
+        setReflection: (date, text) => {
+          if (!isEditable(date, todayKey())) return;
+          const reflections = { ...get().reflections };
+          if (text.trim() === '') delete reflections[date];
+          else reflections[date] = text;
+          save({ reflections });
+        },
+
+        importData: (data) => {
+          const base = initialPersisted();
+          set({
+            ...base,
+            ...data,
+            settings: { ...base.settings, ...data.settings },
+            qada: { ...base.qada, ...data.qada },
+            onboardedAt: data.onboardedAt,
+            startDate: data.startDate,
+            setupPending: undefined,
+            sampleBackup: undefined,
+            webNoticeDismissed: get().webNoticeDismissed,
+            onboarded: true,
+            guide: 'done',
+            lastSavedAt: Date.now(),
+            guideStep: null,
+          });
+        },
+
+        loadSampleData: () => {
+          const s = get();
+          if (s.sampleBackup) return;
+          const today = todayKey();
+          const demo = buildDemoState(today);
+          save({
+            ...demo,
+            // The person's own settings (theme, lock, reminder) and name stay as they are.
+            settings: s.settings,
+            profile: s.profile,
+            // From the Welcome screen: offer the guide over the sample data; no setup page after it.
+            guide: s.onboarded ? 'done' : 'pending',
+            setupPending: undefined,
+            onboardedAt: fromKey(demo.startDate ?? today).getTime(),
+            inboxReadAt: s.inboxReadAt,
+            webNoticeDismissed: s.webNoticeDismissed,
+            sampleBackup: ownDataOf(s),
+          });
+        },
+
+        removeSampleData: () => {
+          const s = get();
+          const b = s.sampleBackup;
+          if (!b) return;
+          set({
+            ...b,
+            // Optional keys are listed: `set` merges, so a key missing from the backup would keep the sample value.
+            onboardedAt: b.onboardedAt,
+            startDate: b.startDate,
+            setupPending: b.setupPending,
+            reflections: b.reflections ?? {},
+            settings: s.settings,
+            profile: s.profile,
+            webNoticeDismissed: s.webNoticeDismissed,
+            sampleBackup: undefined,
+            lastSavedAt: Date.now(),
+            guideStep: null,
+          });
+        },
+
+        dismissWebNotice: () => save({ webNoticeDismissed: true }),
+
         exportData: () =>
           JSON.stringify(
             {
-              ...persistedOf(get()),
+              ...ownDataOf(get()),
               app: 'muhasabah',
               schemaVersion: SCHEMA_VERSION,
               exportedAt: new Date().toISOString(),
@@ -389,6 +476,8 @@ export const useAppStore = create<AppState>()(
             onboardedAt: undefined,
             startDate: undefined,
             setupPending: undefined,
+            sampleBackup: undefined,
+            webNoticeDismissed: undefined,
             lastSavedAt: null,
             guideStep: null,
           }),
@@ -421,6 +510,7 @@ export const useAppStore = create<AppState>()(
           settings: { ...base.settings, ...p.settings },
           qada: { ...base.qada, ...p.qada },
           dayOverrides: p.dayOverrides ?? {},
+          reflections: p.reflections ?? {},
           profile: p.profile ?? base.profile,
           // Installs from before start dates: begin at the earliest record (else today).
           startDate: p.startDate ?? (p.onboarded ? inferStartDate({ prayers: p.prayers ?? {}, itemLogs: p.itemLogs ?? {} }, todayKey()) : undefined),

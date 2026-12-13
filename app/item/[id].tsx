@@ -29,6 +29,10 @@ export default function ItemScreen() {
         updateItem(item.id, v);
         router.back();
       }}
+      onHistory={() => {
+        router.back();
+        router.push({ pathname: '/history/[id]', params: { id: item.id } });
+      }}
       onDelete={() =>
         confirmAction({
           title: t('item.deleteTitle', { title: item.title }),

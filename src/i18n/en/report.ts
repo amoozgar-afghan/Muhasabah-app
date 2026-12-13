@@ -45,4 +45,7 @@ export default {
   showReport: 'Show report for {n} days',
   showReportOne: 'Show report for 1 day',
   invalidRange: 'Choose dates up to today, at most 366 days.',
+  reflections: 'Reflections',
+  reflectionsCount: '{n} nights',
+  reflectionsOne: '1 night',
 } as const;

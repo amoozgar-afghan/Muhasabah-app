@@ -49,6 +49,7 @@ function Shell() {
         <Stack.Screen name="settings-qada" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="dev-components" />
+        <Stack.Screen name="history/[id]" />
         <Stack.Screen name="item/[id]" options={SHEET} />
         <Stack.Screen name="add/zikr" options={SHEET} />
         <Stack.Screen name="add/deed" options={SHEET} />
@@ -56,6 +57,7 @@ function Shell() {
         <Stack.Screen name="schedule/[id]" options={SHEET} />
         <Stack.Screen name="report-range" options={SHEET} />
         <Stack.Screen name="qada-add" options={SHEET} />
+        <Stack.Screen name="restore" options={SHEET} />
       </Stack>
       <GuideOverlay />
       <ToastHost />

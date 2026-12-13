@@ -1,11 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
-import { Meta } from '@/components/Text';
+import { AppState, StyleSheet, View } from 'react-native';
 import { t } from '@/i18n/t';
 import { useAppStore } from '@/store/useAppStore';
-import { useTheme } from '@/theme/ThemeProvider';
 import { LockScreen } from './LockScreen';
-import { authenticate, canUseLock, enableLock } from './lockService';
+import { authenticate, canUseLock } from './lockService';
 
 export function LockGate({ children }: { children: React.ReactNode }) {
   const appLock = useAppStore((s) => s.settings.appLock);
@@ -96,55 +94,10 @@ export function LockGate({ children }: { children: React.ReactNode }) {
       ) : cover && appLock ? (
         <LockScreen cover />
       ) : null}
-      {__DEV__ ? <DevLockToggle /> : null}
     </View>
-  );
-}
-
-/** __DEV__ only: lets us test the lock before Settings (T16) exists. */
-function DevLockToggle() {
-  const { colors } = useTheme();
-  const appLock = useAppStore((s) => s.settings.appLock);
-  const updateSettings = useAppStore((s) => s.updateSettings);
-  const [msg, setMsg] = useState('');
-  const onPress = async () => {
-    if (appLock) {
-      updateSettings({ appLock: false });
-      setMsg('');
-      return;
-    }
-    const r = await enableLock();
-    if (r.ok) {
-      updateSettings({ appLock: true });
-      setMsg('');
-    } else {
-      setMsg(r.message ?? r.reason);
-    }
-  };
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={[styles.dev, { backgroundColor: colors.card, borderColor: colors.border }]}
-    >
-      <Meta>{appLock ? t('lock.devDisable') : t('lock.devEnable')}</Meta>
-      {msg ? <Meta>{msg}</Meta> : null}
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  dev: {
-    position: 'absolute',
-    start: 8,
-    bottom: 110,
-    minHeight: 44,
-    paddingHorizontal: 10,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 12,
-    opacity: 0.6,
-    zIndex: 2000,
-  },
 });

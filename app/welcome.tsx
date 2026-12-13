@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Polygon } from 'react-native-svg';
 import { Arabic, Body, BodyStrong, Meta } from '@/components/Text';
 import { t } from '@/i18n/t';
+import { useSampleData } from '@/features/sample/useSampleData';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { STAR_POINTS } from '@/theme/tokens';
@@ -22,6 +23,7 @@ export default function WelcomeScreen() {
   const { colors, fonts } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const sample = useSampleData();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -99,7 +101,7 @@ export default function WelcomeScreen() {
         </Body>
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 26 }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: insets.bottom + 18 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('welcome.cta')}
@@ -117,6 +119,24 @@ export default function WelcomeScreen() {
           }}
         >
           <Text style={{ fontFamily: fonts.extrabold, fontSize: 16, color: colors.onBrass }}>{t('welcome.cta')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('welcome.explore')}
+          accessibilityHint={t('welcome.exploreHint')}
+          onPress={sample.load}
+          style={({ pressed }) => ({
+            minHeight: 48,
+            marginTop: 10,
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: colors.brass + '80',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.7 : 1,
+          })}
+        >
+          <BodyStrong color="brass">{t('welcome.explore')}</BodyStrong>
         </Pressable>
       </View>
     </View>

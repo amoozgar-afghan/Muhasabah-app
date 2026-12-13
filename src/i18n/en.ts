@@ -12,6 +12,8 @@ import prayers from './en/prayers';
 import qada from './en/qada';
 import reminders from './en/reminders';
 import report from './en/report';
+import restore from './en/restore';
+import history from './en/history';
 import schedule from './en/schedule';
 import settings from './en/settings';
 import status from './en/status';
@@ -21,5 +23,5 @@ import welcome from './en/welcome';
 
 export const en = {
   common, tabs, prayers, status, schedule, home, muhasabah, report, onboarding,
-  toast, myList, item, qada, settings, lock, reminders, a11y, welcome, guide, notifications,
+  toast, myList, item, qada, settings, lock, reminders, a11y, welcome, guide, notifications, restore, history,
 } as const;
