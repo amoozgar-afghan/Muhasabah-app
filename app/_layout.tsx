@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useNotificationDeepLink } from '@/features/reminders/reminderService';
+import { useNotificationDeepLink, useReminderSync } from '@/features/reminders/reminderService';
 import { GuideOverlay } from '@/features/guide/GuideOverlay';
 import { LockGate } from '@/features/lock/LockGate';
 import { ToastHost } from '@/components/Toast';
@@ -27,9 +27,11 @@ if (Platform.OS !== 'web') {
   });
 }
 
+// Android lays sheet content out at the largest detent, so at 0.6 the bottom of a long form
+// (and its footer button) sat off screen and could not be scrolled to. Android opens sheets full height.
 const SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
   presentation: 'formSheet',
-  sheetAllowedDetents: [0.6, 1],
+  sheetAllowedDetents: Platform.OS === 'android' ? [1] : [0.6, 1],
   sheetInitialDetentIndex: 0,
   sheetGrabberVisible: true,
 };
@@ -37,6 +39,8 @@ const SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
 function Shell() {
   const { colors, scheme } = useTheme();
   useNotificationDeepLink();
+  const onboarded = useAppStore((s) => s.onboarded);
+  useReminderSync(onboarded, useAppStore.getState().settings);
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

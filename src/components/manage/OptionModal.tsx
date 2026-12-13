@@ -1,7 +1,8 @@
 import React from 'react';
-import { Modal, Pressable } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { t } from '@/i18n/t';
 import { useTheme } from '@/theme/ThemeProvider';
+import { X } from '../icons';
 import { Body, BodyStrong, CardTitle, Meta } from '../Text';
 
 export interface Option {
@@ -47,7 +48,17 @@ export function OptionModal({
             gap: 4,
           }}
         >
-          <CardTitle style={{ marginBottom: 8, paddingHorizontal: 4 }}>{title}</CardTitle>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+            <CardTitle style={{ flex: 1, paddingHorizontal: 4 }}>{title}</CardTitle>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              onPress={onClose}
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginEnd: -6 }}
+            >
+              <X size={18} color={colors.muted} />
+            </Pressable>
+          </View>
           {options.map((o) => {
             const on = o.key === selected;
             return (

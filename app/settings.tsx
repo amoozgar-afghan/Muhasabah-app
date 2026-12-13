@@ -1,7 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
@@ -25,7 +25,14 @@ import type { Settings } from '@/domain/types';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { enableLock, LOCK_SUPPORTED } from '@/features/lock/lockService';
 import { useSampleData } from '@/features/sample/useSampleData';
-import { ensurePermission, REMINDERS_SUPPORTED, scheduleTestReminder, syncReminders } from '@/features/reminders/reminderService';
+import {
+  ensurePermission,
+  hasExactAlarms,
+  REMINDERS_SUPPORTED,
+  requestExactAlarms,
+  scheduleTestReminder,
+  syncReminders,
+} from '@/features/reminders/reminderService';
 import { confirmAction, notify } from '@/platform/confirm';
 import { saveExport } from '@/platform/saveExport';
 import { t } from '@/i18n/t';
@@ -62,7 +69,15 @@ export default function SettingsScreen() {
 
   const apply = async (patch: Partial<Settings>) => {
     updateSettings(patch);
-    await syncReminders(useAppStore.getState().settings);
+    const next = useAppStore.getState().settings;
+    // Reminders are on by default but permission is only asked at setup; ask here too, otherwise
+    // nothing gets scheduled (e.g. after "Explore with sample data", which skips setup).
+    if (next.reminderEnabled && !(await ensurePermission())) {
+      notify(t('settings.nightly'), t('settings.permissionDenied'));
+      return;
+    }
+    await syncReminders(next);
+    void hasExactAlarms().then((ok) => setExactOk(ok));
   };
 
   const toggleReminder = async (v: boolean) => {
@@ -74,6 +89,22 @@ export default function SettingsScreen() {
       }
     }
     await apply({ reminderEnabled: v });
+  };
+
+  const [exactOk, setExactOk] = useState(true);
+  useEffect(() => {
+    void hasExactAlarms().then(setExactOk);
+  }, []);
+  const allowExact = async () => {
+    const ok = await requestExactAlarms();
+    setExactOk(await hasExactAlarms());
+    if (!ok) notify(t('settings.exactTitle'), t('settings.exactUnavailable'));
+    else await syncReminders(useAppStore.getState().settings);
+  };
+  const testReminder = async () => {
+    const ok = await scheduleTestReminder(5);
+    if (ok) showToast(t('settings.testScheduled'));
+    else notify(t('settings.nightly'), t('settings.permissionDenied'));
   };
 
   const toggleLock = async (v: boolean) => {
@@ -250,6 +281,10 @@ export default function SettingsScreen() {
               disabled: !s.reminderEnabled,
             }}
           />
+          {s.reminderEnabled && !exactOk ? (
+            <SettingsRow title={t('settings.exactTitle')} sub={t('settings.exactSub')} value={t('settings.exactAllow')} onPress={() => void allowExact()} />
+          ) : null}
+          <SettingsRow title={t('settings.testReminder')} sub={t('settings.testReminderSub')} value={'›'} onPress={() => void testReminder()} />
           </>
           ) : null}
         </Section>
@@ -326,20 +361,6 @@ export default function SettingsScreen() {
           <SettingsRow title={t('settings.restore')} sub={t('settings.restoreSub')} onPress={() => router.push('/restore')} value={'›'} />
           <SettingsRow title={t('settings.reset')} sub={t('settings.resetSub')} onPress={reset} value={'›'} />
         </Section>
-
-        {__DEV__ ? (
-          <Section title={t('settings.dev')}>
-            <SettingsRow
-              first
-              title={t('settings.testReminder')}
-              sub={t('settings.testReminderSub')}
-              value={'›'}
-              onPress={() => {
-                void scheduleTestReminder(120).then(() => showToast(t('settings.testScheduled')));
-              }}
-            />
-          </Section>
-        ) : null}
 
         <Section title={t('settings.about')}>
           <SettingsRow

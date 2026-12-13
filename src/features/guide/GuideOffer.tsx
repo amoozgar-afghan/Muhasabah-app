@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { X } from '@/components/icons';
 import { Star } from '@/components/Star';
 import { Body, BodyStrong, Meta, Title } from '@/components/Text';
 import { t } from '@/i18n/t';
@@ -36,11 +37,19 @@ export function GuideOffer() {
           }}
         >
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.empty }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
             <Star size={22} fill={colors.brass} />
-            <BodyStrong color="brass" style={{ fontSize: 12, letterSpacing: 1, fontWeight: '800' }}>
+            <BodyStrong color="brass" style={{ flex: 1, fontSize: 12, letterSpacing: 1, fontWeight: '800' }}>
               {t('guide.offerKicker')}
             </BodyStrong>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              onPress={explore}
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginEnd: -10 }}
+            >
+              <X size={20} color={colors.muted} />
+            </Pressable>
           </View>
           <Title accessibilityRole="header" style={{ fontSize: 25, lineHeight: 30, marginTop: 10, marginBottom: 6 }}>
             {t('guide.offerTitle')}

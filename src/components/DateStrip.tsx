@@ -12,7 +12,7 @@ import { useCalOpts, useStreak, useToday } from '@/store/selectors';
 import { useSelectedDay } from '@/store/selectedDay';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Plus } from './icons';
+import { Plus, X } from './icons';
 import { Star } from './Star';
 import { BodyStrong, Meta } from './Text';
 
@@ -44,6 +44,7 @@ export function DateStrip({
   onAddEarlier,
   all,
   cal,
+  onRemove,
 }: {
   days: DateKey[];
   /** Selected day; ignored while `all.selected`. */
@@ -55,6 +56,8 @@ export function DateStrip({
   /** My List: an "All" cell that picks every shown day. */
   all?: { selected: boolean; onSelect(): void };
   cal: CalOpts;
+  /** A small × on the top corner of this day (an added earlier day) that takes it off again. */
+  onRemove?: { day: DateKey; label: string; onPress(): void };
 }) {
   const { colors, fonts } = useTheme();
   return (
@@ -122,6 +125,28 @@ export function DateStrip({
               {calDayNumber(d, cal)}
             </BodyStrong>
             <Star size={9} fill={done ? colors.masjid : 'none'} stroke={done ? undefined : colors.uncheck} strokeWidth={1.4} />
+            {onRemove?.day === d ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={onRemove.label}
+                onPress={onRemove.onPress}
+                hitSlop={{ top: 8, bottom: 14, left: 14, right: 8 }}
+                style={({ pressed }) => ({
+                  position: 'absolute',
+                  top: 3,
+                  end: 3,
+                  width: 18,
+                  height: 18,
+                  borderRadius: 9,
+                  backgroundColor: colors.missed,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: pressed ? 0.7 : 1,
+                })}
+              >
+                <X size={10} color={colors.bg} />
+              </Pressable>
+            ) : null}
           </Pressable>
         );
       })}
@@ -181,20 +206,12 @@ export function DaySelector({ withAll = false }: { withAll?: boolean }) {
         onAddEarlier={canAdd ? addEarlier : undefined}
         all={withAll ? { selected: all, onSelect: selectAll } : undefined}
         cal={cal}
+        onRemove={
+          canRemove
+            ? { day: days[0], label: t('muhasabah.removeDayAria', { day: calFormatShort(days[0], cal) }), onPress: removeFirst }
+            : undefined
+        }
       />
-      {canRemove ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('muhasabah.removeDayAria', { day: calFormatShort(days[0], cal) })}
-          onPress={removeFirst}
-          hitSlop={6}
-          style={{ minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }}
-        >
-          <Meta color="missed" style={{ fontFamily: undefined }}>
-            {t('muhasabah.removeDayLink', { day: calFormatShort(days[0], cal) })}
-          </Meta>
-        </Pressable>
-      ) : null}
     </View>
   );
 }
