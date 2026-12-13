@@ -81,9 +81,32 @@ export async function syncReminders(s: Settings): Promise<void> {
   }
 }
 
-/** __DEV__ helper: fires once after `seconds`. */
-export async function scheduleTestReminder(seconds: number): Promise<void> {
-  if (!(await ensurePermission())) return;
+/**
+ * Android 12+: without the exact-alarm permission, Android may deliver the reminder minutes late
+ * (Android 14+ denies it by default for new installs). true on iOS and older Android.
+ */
+export async function hasExactAlarms(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return (await Notifications.getExactAlarmPermissionsAsync()).granted;
+  } catch {
+    return true;
+  }
+}
+
+/** Opens Android's "Alarms & reminders" setting. false if the app can't ask (e.g. inside Expo Go). */
+export async function requestExactAlarms(): Promise<boolean> {
+  if (Platform.OS !== 'android') return true;
+  try {
+    return (await Notifications.requestExactAlarmPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
+/** Fires one reminder after `seconds` (Settings › Send a test reminder). false without permission. */
+export async function scheduleTestReminder(seconds: number): Promise<boolean> {
+  if (!(await ensurePermission())) return false;
   await Notifications.scheduleNotificationAsync({
     content: {
       title: t('reminders.title'),
@@ -96,6 +119,7 @@ export async function scheduleTestReminder(seconds: number): Promise<void> {
       channelId: CHANNEL_ID,
     },
   });
+  return true;
 }
 
 /** Root layout: opens Muhasabah when a reminder is tapped (cold start or running). */
@@ -114,4 +138,16 @@ export function useNotificationDeepLink(): void {
     const sub = Notifications.addNotificationResponseReceivedListener(open);
     return () => sub.remove();
   }, [navReady, router]);
+}
+
+/**
+ * Root layout: re-schedule once per launch, so reminders exist after paths that skip setup
+ * (sample data, restore) or after the phone was offline for long. Never prompts.
+ */
+export function useReminderSync(enabled: boolean, settings: Settings): void {
+  useEffect(() => {
+    if (enabled) void syncReminders(settings);
+    // once per launch (and when onboarding flips `enabled`)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]);
 }

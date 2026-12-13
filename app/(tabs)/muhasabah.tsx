@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { Card } from '@/components/Card';
 import { DaySelector, useStripDay } from '@/components/DateStrip';
 import { ItemRow } from '@/components/ItemRow';
@@ -29,6 +30,7 @@ import { useCalOpts, useDueItems, useToday } from '@/store/selectors';
 import { useSelectedDay } from '@/store/selectedDay';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useKeyboardScroll } from '@/components/useKeyboardScroll';
 
 type View_ = 'obligatory' | 'extra';
 
@@ -40,6 +42,8 @@ export default function MuhasabahScreen() {
   const { date: selected } = useStripDay();
   const [view, setView] = useState<View_>('obligatory');
   const lastToday = useRef(today);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const { keyboardHeight, onScroll } = useKeyboardScroll(scrollRef);
 
   // Reset to today when the screen is focused on a new day.
   useFocusEffect(
@@ -63,7 +67,11 @@ export default function MuhasabahScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <StarWatermark />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 130, gap: 16 }}
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: 130 + keyboardHeight, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader title={t('muhasabah.title')} overline={calFormatDay(selected, cal)} right={<SavedPill />} />

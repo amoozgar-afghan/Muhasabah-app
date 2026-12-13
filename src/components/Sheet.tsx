@@ -1,7 +1,12 @@
-import React from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useRef } from 'react';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
+import { useKeyboardScroll } from './useKeyboardScroll';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
+import { t } from '@/i18n/t';
+import { X } from './icons';
 import { Title } from './Text';
 
 export function Sheet({
@@ -15,19 +20,44 @@ export function Sheet({
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const { keyboardHeight, onScroll } = useKeyboardScroll(scrollRef);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingStart: 20, paddingEnd: 10, paddingTop: 14 }}>
+        <View style={{ flex: 1 }}>
+          {title ? <Title accessibilityRole="header" style={{ fontSize: 24 }}>{title}</Title> : null}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          hitSlop={6}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          style={({ pressed }) => ({
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: pressed ? colors.card : 'transparent',
+          })}
+        >
+          <X size={20} color={colors.muted} />
+        </Pressable>
+      </View>
       {/* nestedScrollEnabled: on Android the native form sheet only lets the content scroll back up
           when the ScrollView joins nested scrolling; otherwise every downward drag moves the sheet. */}
       <ScrollView
+        ref={scrollRef}
         nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 20, paddingTop: 16, paddingBottom: 24, gap: 16 }}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
+        contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: 24 + keyboardHeight, gap: 16 }}
       >
-        {title ? <Title accessibilityRole="header" style={{ fontSize: 24 }}>{title}</Title> : null}
         {children}
       </ScrollView>
-      {footer ? (
+      {footer && keyboardHeight === 0 ? (
         <View
           style={{
             paddingHorizontal: 20,

@@ -10,7 +10,7 @@ import { t } from '@/i18n/t';
 import { useToday } from '@/store/selectors';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Search, X, ChevronRight, Plus } from '../icons';
+import { Search, ChevronRight, Plus } from '../icons';
 import { PresetRow } from '../PresetRow';
 import { Sheet } from '../Sheet';
 import { Body, BodyStrong, Meta } from '../Text';
@@ -71,23 +71,6 @@ export function PresetPicker({
     <Sheet
       title={t(zikr ? 'myList.picker.addZikrTitle' : 'myList.picker.addDeedTitle')}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('myList.picker.close')}
-        onPress={() => router.back()}
-        style={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          width: 44,
-          height: 44,
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 2,
-        }}
-      >
-        <X size={18} color={colors.text} />
-      </Pressable>
       <View
         style={{
           flexDirection: 'row',

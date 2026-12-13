@@ -1,5 +1,6 @@
 export default {
   cancel: 'Cancel',
+  close: 'Close',
   save: 'Save',
   delete: 'Delete',
   done: 'Done',

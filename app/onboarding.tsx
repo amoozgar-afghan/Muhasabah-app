@@ -1,7 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { StarWatermark } from '@/components/StarWatermark';
@@ -11,6 +12,7 @@ import { ensurePermission, REMINDERS_SUPPORTED, syncReminders } from '@/features
 import { t } from '@/i18n/t';
 import { useAppStore } from '@/store/useAppStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useKeyboardScroll } from '@/components/useKeyboardScroll';
 import { STAR_POINTS } from '@/theme/tokens';
 
 const HADITH = 'حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا';
@@ -64,13 +66,19 @@ export default function OnboardingScreen() {
     }
   };
 
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const { keyboardHeight, onScroll } = useKeyboardScroll(scrollRef);
+
   const picked = () => ONBOARDING_PICKS.filter((p) => on[p.key]).flatMap((p) => p.presetIds);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StarWatermark />
       <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 16, gap: 16 }}
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: 16 + (Platform.OS === 'ios' ? 0 : keyboardHeight), gap: 16 }}
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ alignItems: 'flex-end' }}>
