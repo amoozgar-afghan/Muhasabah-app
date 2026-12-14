@@ -31,8 +31,8 @@ export default {
   sampleBanner: "You're exploring sample data.",
   sampleRemove: 'Remove sample data',
   webTitle: 'This is the web preview',
-  webBody: 'App lock (fingerprint or PIN) and the nightly reminder work in the Android app. Your data here stays in this browser.',
-  webGetApp: 'Get the Android app',
+  webBody: 'App lock (fingerprint or PIN) and the nightly reminder work in the phone app. Your data here stays in this browser.',
+  webGetApp: 'Open in Expo Go (on your phone)',
   webClose: 'Close notice',
   dayAria: '{day}: {marked} of 5 prayers marked',
 } as const;

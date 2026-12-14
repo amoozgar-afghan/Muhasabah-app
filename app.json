@@ -56,6 +56,10 @@
         "projectId": "9c5c59a3-affa-4c40-a71d-82230ae34b8c"
       }
     },
-    "owner": "amoozgar-afghan"
+    "owner": "amoozgar-afghan",
+    "runtimeVersion": "exposdk:58.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/9c5c59a3-affa-4c40-a71d-82230ae34b8c"
+    }
   }
 }
